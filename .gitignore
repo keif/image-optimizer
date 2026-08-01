@@ -73,3 +73,6 @@ _notes/
 
 # gstack /browse skill scratch (per-session browser audit/console/network logs)
 .gstack/
+
+# superpowers brainstorming session scratch (visual companion mockups)
+.superpowers/
