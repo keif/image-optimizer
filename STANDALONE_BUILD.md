@@ -83,7 +83,7 @@ The API server runs on the same port as the frontend:
 
 ### Prerequisites
 
-- Go 1.24+ (with CGO enabled)
+- Go 1.26+ (with CGO enabled)
 - Node.js 20.9+ with pnpm (Next.js 16 minimum)
 - System libraries: libvips, SQLite
 
@@ -247,7 +247,7 @@ These are acceptable tradeoffs for a standalone binary deployment.
 
 ### Build Failures
 
-- Ensure Go 1.24+ with CGO enabled
+- Ensure Go 1.26+ with CGO enabled
 - Install libvips development headers
 - Check system library paths
 - Verify pnpm installation
