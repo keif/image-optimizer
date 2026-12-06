@@ -84,7 +84,7 @@ The API server runs on the same port as the frontend:
 ### Prerequisites
 
 - Go 1.26+ (with CGO enabled)
-- Node.js 20.9+ with pnpm (Next.js 16 minimum)
+- Node.js 26+ with pnpm (see `.nvmrc`)
 - System libraries: libvips, SQLite
 
 ### Build Process

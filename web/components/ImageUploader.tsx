@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { ErrorCode, useDropzone } from 'react-dropzone';
 import { Upload, Image as ImageIcon, AlertCircle } from 'lucide-react';
 
 interface ImageUploaderProps {
@@ -22,17 +22,24 @@ export default function ImageUploader({ onImageSelected, disabled }: ImageUpload
     }
   }, [onImageSelected]);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     onDrop,
     accept: {
       'image/jpeg': ['.jpg', '.jpeg'],
       'image/png': ['.png'],
       'image/webp': ['.webp'],
       'image/gif': ['.gif'],
+      'image/avif': ['.avif'],
     },
     maxFiles: 1,
     disabled,
   });
+
+  // Surplus files from a multi-file drop are ignored on purpose (the first
+  // valid file is used), so only wrong-type rejections are worth reporting.
+  const unsupportedFiles = fileRejections
+    .filter(({ errors }) => errors.some((e) => e.code === ErrorCode.FileInvalidType))
+    .map(({ file }) => file.name);
 
   return (
     <div
@@ -64,12 +71,26 @@ export default function ImageUploader({ onImageSelected, disabled }: ImageUpload
                 Drag & drop an image here, or click to select
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                Supports: JPEG, PNG, WebP, GIF
+                Supports: JPEG, PNG, WebP, GIF, AVIF
               </p>
             </div>
           </>
         )}
       </div>
+
+      {unsupportedFiles.length > 0 && (
+        <div
+          role="alert"
+          onClick={(e) => e.stopPropagation()}
+          className="mt-3 flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md"
+        >
+          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+          <p className="text-sm text-red-800 dark:text-red-300">
+            {unsupportedFiles.join(', ')} {unsupportedFiles.length === 1 ? "isn't a" : "aren't"} supported image
+            {unsupportedFiles.length === 1 ? '' : 's'}. Use JPEG, PNG, WebP, GIF, or AVIF.
+          </p>
+        </div>
+      )}
 
       {/* Large file warning */}
       {selectedFile && selectedFile.size > LARGE_FILE_THRESHOLD && (
