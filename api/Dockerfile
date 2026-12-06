@@ -68,6 +68,7 @@ FROM alpine:latest
 RUN apk add --no-cache \
     vips \
     libheif \
+    libheif-aom \
     ca-certificates \
     wget
 

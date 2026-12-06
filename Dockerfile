@@ -30,7 +30,9 @@ FROM alpine:latest
 # Install runtime dependencies for libvips
 RUN apk --no-cache add \
     ca-certificates \
-    vips
+    vips \
+    vips-heif \
+    libheif-aom
 
 WORKDIR /root/
 
