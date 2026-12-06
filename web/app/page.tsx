@@ -199,7 +199,7 @@ export default function Home() {
               How it works
             </h4>
             <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-              <li>• Upload any image (JPEG, PNG, WebP, GIF)</li>
+              <li>• Upload any image (JPEG, PNG, WebP, GIF, AVIF)</li>
               <li>• Adjust quality and format settings</li>
               <li>• Resize to custom dimensions (optional)</li>
               <li>• Download your optimized image</li>

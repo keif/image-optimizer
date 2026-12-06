@@ -526,8 +526,8 @@ WORKER_POOL_SIZE=10
 
 - Docker Desktop
 - Tilt (v0.34.2+)
-- Go 1.23+
-- Node.js 20+
+- Go 1.26+
+- Node.js 26+
 - pnpm
 
 **Setup**:
