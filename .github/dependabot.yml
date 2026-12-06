@@ -52,13 +52,6 @@ updates:
           - "minor"
           - "patch"
 
-  # ── Docker: root image ─────────────────────────────────────────────────
-  - package-ecosystem: "docker"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-
   # ── Docker: web image ──────────────────────────────────────────────────
   - package-ecosystem: "docker"
     directory: "/web"
