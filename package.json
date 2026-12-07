@@ -13,5 +13,10 @@
     "lint:web:fix": "cd web && pnpm lint:fix",
     "lint:all": "pnpm lint:md; pnpm lint:go; pnpm lint:web",
     "lint:all:fix": "pnpm lint:md:fix; pnpm lint:web:fix"
+  },
+  "pnpm": {
+    "overrides": {
+      "katex@<0.18.2": "^0.18.2"
+    }
   }
 }
