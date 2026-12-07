@@ -862,8 +862,8 @@ source ~/.bashrc
 
 Currently using multi-stage builds:
 
-- Build stage: golang:1.27-alpine
-- Runtime stage: alpine:latest
+- Build stage: golang:1.27-alpine3.24
+- Runtime stage: alpine:3.24 (matches the builder)
 - Final image size: ~50MB
 
 ## Cost Comparison
