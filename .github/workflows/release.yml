@@ -10,6 +10,10 @@ on:
         description: 'Version to release (e.g., v1.0.0)'
         required: true
         default: 'v0.1.0'
+      dry_run:
+        description: 'Build binaries only; skip creating the GitHub release and tag'
+        type: boolean
+        default: false
 
 permissions:
   contents: write  # Required for creating releases
@@ -21,7 +25,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-13  # x86_64
+          - os: macos-15-intel  # x86_64
             platform: darwin
             arch: amd64
           - os: macos-latest  # arm64 (M1)
@@ -62,7 +66,10 @@ jobs:
 
       - name: Install libvips (macOS)
         if: runner.os == 'macOS'
-        run: brew install vips
+        run: |
+          brew install vips
+          # vips.pc requires libarchive, which Homebrew installs keg-only
+          echo "PKG_CONFIG_PATH=$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
 
       - name: Get version
         id: version
@@ -166,7 +173,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-13  # x86_64
+          - os: macos-15-intel  # x86_64
             platform: darwin
             arch: amd64
           - os: macos-latest  # arm64 (M1)
@@ -197,7 +204,10 @@ jobs:
 
       - name: Install libvips (macOS)
         if: runner.os == 'macOS'
-        run: brew install vips
+        run: |
+          brew install vips
+          # vips.pc requires libarchive, which Homebrew installs keg-only
+          echo "PKG_CONFIG_PATH=$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
 
       - name: Get version
         id: version
@@ -233,6 +243,7 @@ jobs:
   create-release:
     name: Create GitHub Release
     needs: [build-standalone, build-cli, build-api-server]
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
 
     steps:
