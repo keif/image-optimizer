@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
-#### Phase 4: Spritesheet Optimizer Enhancements
+#### Spritesheet optimizer
 
 - **Smart Packing Mode** - Three-tiered packing strategy for optimal efficiency vs frame order
   - `packingMode` parameter with options: `optimal` (default), `smart`, `preserve`
@@ -57,6 +59,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Compression warning tests
 - Documentation for `/optimize-spritesheet` endpoint in README
 - Troubleshooting guide for animation issues in README
+- **Selective frame trimming** - `trimOnly` and `trimExcept` glob patterns choose which frames get trimmed, on both `/pack-sprites` and `/optimize-spritesheet`, with matching controls in the web UI
+
+#### Image optimizer and web app
+
+- AVIF uploads in the web uploader, with a message naming any file that isn't a supported image type
+- Warning banner for uploads over 10MB
+- AdSense ad slots on the homepage and articles, with the matching Content Security Policy entries
 
 ### Fixed
 
@@ -78,6 +87,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Silent trim failures**: Fixed fully transparent frames causing invalid spritesheets
   - Root cause: TrimTransparency didn't validate if frame became completely empty
   - Solution: Return error when frame is fully transparent after trimming
+- **Canvas inflation**: The packer no longer allocates the full maxWidth/maxHeight canvas when the sprites need much less
+- **Spritesheet downloads**: Output files now carry their extension and MIME type, and the web app reads the new structure instead of throwing a TypeError
+- **AVIF output in Docker**: The API image now includes the AV1 encoder, so converting to AVIF no longer fails with `Unsupported compression`
 
 ### Changed
 
@@ -85,6 +97,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Spritesheet imports (`/optimize-spritesheet`) now default to `preserveFrameOrder=true`
 - Enhanced Swagger documentation for spritesheet endpoints
 - `preserveFrameOrder` parameter deprecated in favor of `packingMode` (backward compatible)
+- Spritesheet defaults are now 4096x4096 with `packingMode=smart` (previously 2048x2048 with `optimal`)
+- Maximum upload size raised from 10MB to 500MB; the 121-megapixel decompression-bomb limit still applies
+- Toolchain: Go 1.26+, Node.js 26, and the API Docker image pinned to Alpine 3.24
+- Removed the unused Render deployment config; production runs on Hetzner via Docker Compose
 
 ### Deprecated
 
@@ -92,7 +108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Still functional for backward compatibility
   - Will be removed in v2.0.0
 
-## [0.1.2-beta.3] - 2025-01-XX
+## [0.1.1-beta.3] - 2025-10-28
 
 ### Added
 
@@ -100,5 +116,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MaxRects bin packing algorithm
 - Multiple output format support (JSON, CSS, CSV, XML, Sparrow, Unity, Godot)
 
-[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.1.2-beta.3...HEAD
-[0.1.2-beta.3]: https://github.com/keif/image-optimizer/releases/tag/v0.1.2-beta.3
+[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/keif/image-optimizer/compare/v0.1.2-beta.4...v0.2.0
+[0.1.1-beta.3]: https://github.com/keif/image-optimizer/releases/tag/v0.1.1-beta.3
