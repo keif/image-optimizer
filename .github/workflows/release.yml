@@ -10,6 +10,10 @@ on:
         description: 'Version to release (e.g., v1.0.0)'
         required: true
         default: 'v0.1.0'
+      dry_run:
+        description: 'Build binaries only; skip creating the GitHub release and tag'
+        type: boolean
+        default: false
 
 permissions:
   contents: write  # Required for creating releases
@@ -21,7 +25,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-13  # x86_64
+          - os: macos-15-intel  # x86_64
             platform: darwin
             arch: amd64
           - os: macos-latest  # arm64 (M1)
@@ -166,7 +170,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-13  # x86_64
+          - os: macos-15-intel  # x86_64
             platform: darwin
             arch: amd64
           - os: macos-latest  # arm64 (M1)
@@ -233,6 +237,7 @@ jobs:
   create-release:
     name: Create GitHub Release
     needs: [build-standalone, build-cli, build-api-server]
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
 
     steps:
