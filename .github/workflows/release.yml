@@ -66,7 +66,10 @@ jobs:
 
       - name: Install libvips (macOS)
         if: runner.os == 'macOS'
-        run: brew install vips
+        run: |
+          brew install vips
+          # vips.pc requires libarchive, which Homebrew installs keg-only
+          echo "PKG_CONFIG_PATH=$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
 
       - name: Get version
         id: version
@@ -201,7 +204,10 @@ jobs:
 
       - name: Install libvips (macOS)
         if: runner.os == 'macOS'
-        run: brew install vips
+        run: |
+          brew install vips
+          # vips.pc requires libarchive, which Homebrew installs keg-only
+          echo "PKG_CONFIG_PATH=$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
 
       - name: Get version
         id: version

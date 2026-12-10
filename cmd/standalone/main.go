@@ -35,9 +35,10 @@ var (
 )
 
 // Embed the static frontend files at build time
-// This embeds the entire web/out directory into the binary
+// This embeds the entire web/out directory into the binary. The all: prefix
+// keeps files and folders starting with _ or . (Next emits _next/ and _not-found/).
 //
-//go:embed embedded/*
+//go:embed all:embedded
 var embeddedFS embed.FS
 
 func main() {
