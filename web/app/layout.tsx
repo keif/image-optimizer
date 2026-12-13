@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import SupportBanner from "@/components/SupportBanner";
 import SocialLinks from "@/components/SocialLinks";
-import { UMAMI_DOMAINS, UMAMI_ENABLED, UMAMI_HOST, UMAMI_WEBSITE_ID } from "@/lib/umami";
+import { UMAMI_DOMAINS, UMAMI_ENABLED, UMAMI_HOST, UMAMI_SCRIPT_NAME, UMAMI_WEBSITE_ID } from "@/lib/umami";
 
 export const metadata: Metadata = {
   title: "Squish - Image Optimizer",
@@ -147,7 +147,7 @@ export default function RootLayout({
         {UMAMI_ENABLED && (
           <Script
             id="umami"
-            src={`${UMAMI_HOST}/script.js`}
+            src={`${UMAMI_HOST}/${UMAMI_SCRIPT_NAME}`}
             data-website-id={UMAMI_WEBSITE_ID}
             data-domains={UMAMI_DOMAINS}
             data-exclude-search="true"

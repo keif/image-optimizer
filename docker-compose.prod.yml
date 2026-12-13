@@ -65,6 +65,8 @@ services:
         # Umami analytics: set both in the environment/.env when deploying; empty = off
         NEXT_PUBLIC_UMAMI_HOST: "${UMAMI_HOST:-}"
         NEXT_PUBLIC_UMAMI_WEBSITE_ID: "${UMAMI_WEBSITE_ID:-}"
+        # Optional tracker file name on the Umami host; empty = crumbs.js
+        NEXT_PUBLIC_UMAMI_SCRIPT_NAME: "${UMAMI_SCRIPT_NAME:-}"
     image: squish-web:${APP_VERSION:-latest}
     container_name: squish-web
     restart: unless-stopped

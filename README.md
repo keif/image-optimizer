@@ -122,6 +122,7 @@ Environment variables drive behavior (see `.env.example`). Key options:
 - `METRICS_ENABLED`
 - `ALLOWED_DOMAINS` – CSV of allowed hosts for remote fetches
 - `UMAMI_HOST`, `UMAMI_WEBSITE_ID` – optional self-hosted Umami analytics for the web UI (passed to the web build as `NEXT_PUBLIC_UMAMI_HOST` / `NEXT_PUBLIC_UMAMI_WEBSITE_ID`; empty = off, production builds only, also added to the CSP)
+- `UMAMI_SCRIPT_NAME` – optional tracker file name on the Umami host (passed as `NEXT_PUBLIC_UMAMI_SCRIPT_NAME`; defaults to `crumbs.js`)
 
 ```bash
 PORT=8080

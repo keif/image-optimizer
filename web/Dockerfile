@@ -26,8 +26,11 @@ ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 # Umami analytics (optional). Both empty = tracking off (no script, no requests).
 ARG NEXT_PUBLIC_UMAMI_HOST=
 ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID=
+# Optional tracker file name on the Umami host; empty = crumbs.js.
+ARG NEXT_PUBLIC_UMAMI_SCRIPT_NAME=
 ENV NEXT_PUBLIC_UMAMI_HOST=${NEXT_PUBLIC_UMAMI_HOST}
 ENV NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+ENV NEXT_PUBLIC_UMAMI_SCRIPT_NAME=${NEXT_PUBLIC_UMAMI_SCRIPT_NAME}
 
 # Build the application
 RUN pnpm run build
