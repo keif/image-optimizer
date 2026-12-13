@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `imgopt --version` reported `1.0.0` in every release because the version was a constant, which `-ldflags -X` cannot set. It now reports the release tag, or `dev` for local builds.
+
 ## [0.2.1] - 2026-12-13
 
 ### Fixed
