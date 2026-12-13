@@ -599,9 +599,8 @@ docker-compose up -d
 
 - Triggered by version tags (v*)
 - Build multi-platform binaries:
-  - Standalone (macOS Intel/ARM, Linux, Windows)
-  - CLI (all platforms)
-  - API Server (all platforms)
+  - Standalone and API server (macOS Apple Silicon, Linux x86_64)
+  - CLI (macOS Intel/Apple Silicon, Linux x86_64, Windows)
 - Generate SHA256 checksums
 - Create GitHub Release with artifacts
 

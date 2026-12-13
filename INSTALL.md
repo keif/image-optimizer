@@ -14,26 +14,14 @@ curl -L https://github.com/keif/image-optimizer/releases/latest/download/image-o
 chmod +x imgopt
 ./imgopt
 
-# macOS (Intel)
-curl -L https://github.com/keif/image-optimizer/releases/latest/download/image-optimizer-standalone-darwin-amd64 -o imgopt
-chmod +x imgopt
-./imgopt
-
-# Linux (Intel)
+# Linux (x86_64)
 curl -L https://github.com/keif/image-optimizer/releases/latest/download/image-optimizer-standalone-linux-amd64 -o imgopt
 chmod +x imgopt
 ./imgopt
-
-# Linux (ARM)
-curl -L https://github.com/keif/image-optimizer/releases/latest/download/image-optimizer-standalone-linux-arm64 -o imgopt
-chmod +x imgopt
-./imgopt
-
-# Windows (download manually)
-# Visit: https://github.com/keif/image-optimizer/releases/latest
-# Download: image-optimizer-standalone-windows-amd64.exe
-# Run: image-optimizer-standalone-windows-amd64.exe
 ```
+
+No standalone binary is published for Intel Macs, Linux ARM or Windows. Use
+Docker or build from source (see Method 2) on those platforms.
 
 Then open your browser to: **<http://localhost:3000>**
 
@@ -175,15 +163,8 @@ chmod +x imgopt
    - Download from: <https://www.libvips.org/>
    - Or use chocolatey: `choco install vips`
 
-2. Download binary:
-   - Visit: <https://github.com/keif/image-optimizer/releases/latest>
-   - Download: `image-optimizer-standalone-windows-amd64.exe`
-
-3. Run:
-
-   ```cmd
-   image-optimizer-standalone-windows-amd64.exe
-   ```
+2. Build from source (see Method 2). No prebuilt Windows standalone binary is
+   published; the `imgopt-windows-amd64.exe` CLI is available on the releases page.
 
 ---
 
@@ -198,26 +179,23 @@ Download the appropriate binary for your platform:
 **Standalone (with UI):**
 
 - `image-optimizer-standalone-darwin-arm64` (macOS Apple Silicon)
-- `image-optimizer-standalone-darwin-amd64` (macOS Intel)
-- `image-optimizer-standalone-linux-amd64` (Linux Intel)
-- `image-optimizer-standalone-linux-arm64` (Linux ARM/Raspberry Pi)
-- `image-optimizer-standalone-windows-amd64.exe` (Windows)
+- `image-optimizer-standalone-linux-amd64` (Linux x86_64)
 
 **CLI:**
 
 - `imgopt-darwin-arm64`
 - `imgopt-darwin-amd64`
 - `imgopt-linux-amd64`
-- `imgopt-linux-arm64`
 - `imgopt-windows-amd64.exe`
 
 **API Server:**
 
 - `image-optimizer-server-darwin-arm64`
-- `image-optimizer-server-darwin-amd64`
 - `image-optimizer-server-linux-amd64`
-- `image-optimizer-server-linux-arm64`
-- `image-optimizer-server-windows-amd64.exe`
+
+The standalone app and API server link against libvips, so they are only built
+for platforms with prebuilt libvips packages. On an Intel Mac, Linux ARM or
+Windows, run the API with Docker or build from source (Method 2).
 
 ### Method 2: Build from Source
 
