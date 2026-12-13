@@ -30,6 +30,8 @@ export default function SupportBanner() {
               href="https://buymeacoffee.com/keif"
               target="_blank"
               rel="noopener noreferrer"
+              data-umami-event="donate_clicked"
+              data-umami-event-location="banner"
               className="text-xs px-3 py-1.5 bg-white text-purple-600 rounded-md font-medium hover:bg-white/90 transition-colors"
             >
               Buy Me a Coffee
@@ -38,6 +40,8 @@ export default function SupportBanner() {
               href="https://github.com/sponsors/keif"
               target="_blank"
               rel="noopener noreferrer"
+              data-umami-event="donate_clicked"
+              data-umami-event-location="banner"
               className="text-xs px-3 py-1.5 bg-white/20 backdrop-blur-xs rounded-md font-medium hover:bg-white/30 transition-colors"
             >
               GitHub Sponsors

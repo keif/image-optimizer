@@ -4,7 +4,7 @@ import { Shield, Lock, Trash2, Clock, AlertCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: "Privacy Policy - Squish",
-  description: "Learn how Squish protects your privacy - no storage, no tracking, images processed in memory only",
+  description: "Learn how Squish protects your privacy - no storage, images processed in memory only, and what analytics and ads load on the site",
 };
 
 export default function PrivacyPage() {
@@ -134,8 +134,19 @@ export default function PrivacyPage() {
             <ul className="list-disc list-inside space-y-2 ml-4">
               <li>
                 <strong>Page View Analytics:</strong> Basic page view statistics via GoatCounter
-                (privacy-focused analytics) to understand which pages are visited. No personal information,
-                cookies, or IP addresses are stored.
+                and Umami (privacy-focused analytics; our Umami instance is self-hosted) to understand which
+                pages are visited. Neither uses cookies or stores IP addresses, and Umami honors your
+                browser&apos;s Do Not Track setting.
+              </li>
+              <li>
+                <strong>Anonymous Usage Events:</strong> Umami also records a few anonymous events, such as
+                an image being optimized or downloaded (with the output format and a rough savings range) or a
+                spritesheet being packed. Events never include filenames, image contents, or personal information.
+              </li>
+              <li>
+                <strong>Advertising:</strong> Google AdSense loads on every page to show ads. Google can set
+                cookies and collect information about your visit (such as your IP address and browser details)
+                to serve and measure ads and to prevent fraud. See Third-Party Services below.
               </li>
               <li>
                 <strong>Usage Metrics (Aggregated):</strong> Hourly aggregated statistics about service usage:
@@ -163,7 +174,7 @@ export default function PrivacyPage() {
             <ul className="list-disc list-inside space-y-2 ml-4">
               <li>Your images or any visual content you upload</li>
               <li>Individual request details or image metadata</li>
-              <li>Cookies or browser fingerprints</li>
+              <li>Cookies or browser fingerprints of our own (Google AdSense may set cookies; see below)</li>
               <li>Personal information (name, email, etc.)</li>
               <li>IP addresses or precise location data</li>
               <li>User accounts or authentication data (service is completely anonymous)</li>
@@ -192,6 +203,24 @@ export default function PrivacyPage() {
                   GoatCounter&apos;s privacy policy
                 </a>
                 .
+              </li>
+              <li>
+                <strong>Umami:</strong> Privacy-focused analytics that we host ourselves, alongside
+                GoatCounter. It doesn&apos;t use cookies or store IP addresses, and it receives only page
+                views and the anonymous events described above.
+              </li>
+              <li>
+                <strong>Google AdSense:</strong> Shows ads on every page. Google and its partners can set
+                cookies and use information about your visit to serve and measure ads. Learn more in{' '}
+                <a
+                  href="https://policies.google.com/technologies/partner-sites"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-600 dark:text-purple-400 hover:underline"
+                >
+                  how Google uses information from sites that use its services
+                </a>
+                . You can block or delete these cookies in your browser settings.
               </li>
               <li>
                 <strong>Hetzner Cloud:</strong> Our hosting provider (Germany-based). Images are processed in memory
@@ -227,7 +256,8 @@ export default function PrivacyPage() {
           <div className="space-y-4 text-gray-700 dark:text-gray-300">
             <p>
               Since we don&apos;t collect or store personal data or images, there&apos;s nothing to request,
-              delete, or modify. You maintain complete control over your images:
+              delete, or modify on our side (cookies set by Google AdSense are managed by Google and your
+              browser). You maintain complete control over your images:
             </p>
             <ul className="list-disc list-inside space-y-2 ml-4">
               <li>Images never leave your device until you explicitly upload them</li>

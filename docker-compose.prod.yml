@@ -62,6 +62,9 @@ services:
       args:
         # API URL will be the public domain since Next.js runs in browser
         NEXT_PUBLIC_API_URL: "https://api.sosquishy.io"
+        # Umami analytics: set both in the environment/.env when deploying; empty = off
+        NEXT_PUBLIC_UMAMI_HOST: "${UMAMI_HOST:-}"
+        NEXT_PUBLIC_UMAMI_WEBSITE_ID: "${UMAMI_WEBSITE_ID:-}"
     image: squish-web:${APP_VERSION:-latest}
     container_name: squish-web
     restart: unless-stopped

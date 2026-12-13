@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -650,12 +651,14 @@ export default function BestPracticesGuide() {
           <p className="text-lg mb-6 text-purple-100">
             Use our free tool to automatically apply these best practices to your images
           </p>
-          <Link
+          <TrackedLink
+            event="article_tool_clicked"
+            eventData={{ article: "best-practices" }}
             href="/"
             className="inline-block px-8 py-3 bg-white text-purple-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors"
           >
             Try Image Optimizer
-          </Link>
+          </TrackedLink>
         </div>
 
         <div className="not-prose mt-12 p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">

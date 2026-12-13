@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -142,12 +143,14 @@ export default function SpriteSheetOptimization() {
           <p className="text-lg mb-6 text-purple-100">
             Use our free spritesheet packer with built-in optimization to boost your workflow and performance.
           </p>
-          <Link
+          <TrackedLink
+            event="article_tool_clicked"
+            eventData={{ article: "sprite-sheet-optimization" }}
             href="/spritesheet"
             className="inline-block px-8 py-3 bg-white text-purple-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors"
           >
             Try Spritesheet Packer
-          </Link>
+          </TrackedLink>
         </div>
       </article>
     </div>

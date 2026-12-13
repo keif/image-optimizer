@@ -23,6 +23,11 @@ COPY . .
 ARG NEXT_PUBLIC_API_URL=https://image-optimizer-1t9i.onrender.com
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+# Umami analytics (optional). Both empty = tracking off (no script, no requests).
+ARG NEXT_PUBLIC_UMAMI_HOST=
+ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID=
+ENV NEXT_PUBLIC_UMAMI_HOST=${NEXT_PUBLIC_UMAMI_HOST}
+ENV NEXT_PUBLIC_UMAMI_WEBSITE_ID=${NEXT_PUBLIC_UMAMI_WEBSITE_ID}
 
 # Build the application
 RUN pnpm run build

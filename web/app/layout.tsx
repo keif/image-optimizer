@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import SupportBanner from "@/components/SupportBanner";
 import SocialLinks from "@/components/SocialLinks";
+import { UMAMI_DOMAINS, UMAMI_ENABLED, UMAMI_HOST, UMAMI_WEBSITE_ID } from "@/lib/umami";
 
 export const metadata: Metadata = {
   title: "Squish - Image Optimizer",
@@ -71,6 +72,8 @@ export default function RootLayout({
                     href="https://buymeacoffee.com/keif"
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-umami-event="donate_clicked"
+                    data-umami-event-location="nav"
                     className="text-sm bg-linear-to-r from-purple-500 to-pink-500 text-white px-3 py-1.5 rounded-md hover:from-purple-600 hover:to-pink-600 transition-all"
                   >
                     Support
@@ -139,6 +142,20 @@ export default function RootLayout({
           src="//gc.zgo.at/count.js"
           strategy="afterInteractive"
         />
+        {/* Umami (self-hosted). Rendered only in production builds with
+            NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set. */}
+        {UMAMI_ENABLED && (
+          <Script
+            id="umami"
+            src={`${UMAMI_HOST}/script.js`}
+            data-website-id={UMAMI_WEBSITE_ID}
+            data-domains={UMAMI_DOMAINS}
+            data-exclude-search="true"
+            data-exclude-hash="true"
+            data-do-not-track="true"
+            strategy="afterInteractive"
+          />
+        )}
         <Script
           id="adsbygoogle-loader"
           async
