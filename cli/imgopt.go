@@ -16,10 +16,13 @@ import (
 )
 
 const (
-	apiURL     = "http://localhost:8080/optimize"
-	version    = "1.0.0"
+	apiURL         = "http://localhost:8080/optimize"
 	defaultQuality = 80
 )
+
+// version is set at build time via -ldflags "-X main.version=...".
+// It must be a var: -X silently ignores constants.
+var version = "dev"
 
 // Config holds CLI configuration
 type Config struct {
