@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Build against libvips 8.19, which no longer installs the deprecated `vips7compat.h` header by default. bimg is pinned to upstream commit `28a4cce` (v1.1.9 plus the header removal), because no tagged bimg release includes it.
+
 ### Removed
 
 - Intel macOS (darwin-amd64) builds of the standalone app and API server. Homebrew no longer ships libvips bottles for Intel macOS, so they can't be built reliably in CI. The Intel Mac CLI (`imgopt-darwin-amd64`) is still released; for the app or API on an Intel Mac, use Docker or build from source.

@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/gofiber/fiber/v2 v2.52.16
-	github.com/h2non/bimg v1.1.9
+	github.com/h2non/bimg v1.1.10-0.20221201171525-28a4cce48b3e
 	github.com/mattn/go-sqlite3 v1.14.53
 	github.com/stretchr/testify v1.12.1
 	github.com/swaggo/fiber-swagger v1.3.0
