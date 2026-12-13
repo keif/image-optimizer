@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-13
+
 ### Fixed
 
 - Build against libvips 8.19, which no longer installs the deprecated `vips7compat.h` header by default. bimg is pinned to upstream commit `28a4cce` (v1.1.9 plus the header removal), because no tagged bimg release includes it.
+- INSTALL.md listed downloads that were never published (Linux ARM and Windows standalone/server); it now lists only real release assets.
 
 ### Removed
 
@@ -128,6 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MaxRects bin packing algorithm
 - Multiple output format support (JSON, CSS, CSV, XML, Sparrow, Unity, Godot)
 
-[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/keif/image-optimizer/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/keif/image-optimizer/compare/v0.1.2-beta.4...v0.2.0
 [0.1.1-beta.3]: https://github.com/keif/image-optimizer/releases/tag/v0.1.1-beta.3
