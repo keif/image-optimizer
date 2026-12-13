@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-13
+
 ### Fixed
 
 - `imgopt --version` reported `1.0.0` in every release because the version was a constant, which `-ldflags -X` cannot set. It now reports the release tag, or `dev` for local builds.
@@ -135,7 +137,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MaxRects bin packing algorithm
 - Multiple output format support (JSON, CSS, CSV, XML, Sparrow, Unity, Godot)
 
-[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/keif/image-optimizer/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/keif/image-optimizer/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/keif/image-optimizer/compare/v0.1.2-beta.4...v0.2.0
 [0.1.1-beta.3]: https://github.com/keif/image-optimizer/releases/tag/v0.1.1-beta.3
