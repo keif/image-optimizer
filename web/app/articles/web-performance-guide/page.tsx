@@ -74,7 +74,7 @@ export default function WebPerformanceGuide() {
           src="/images/articles/lcp-filmstrip.svg"
           width={1000}
           height={330}
-          alt="Filmstrip of two page loads. With an unoptimized hero image the image area stays empty until 3.0 seconds; with an optimized, preloaded image it appears at 1.0 second."
+          alt="Filmstrip of two page loads. With an unoptimized hero image the image area stays empty until 2.5 seconds and finishes at 3.0; with an optimized, preloaded image it appears at 1.0 second."
           caption="Illustrative filmstrip: the hero image is usually the LCP element, so its size and loading priority decide your LCP score."
         />
 
