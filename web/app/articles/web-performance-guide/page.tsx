@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -69,6 +70,14 @@ export default function WebPerformanceGuide() {
           Modern formats (WebP or AVIF), correct sizing, and preloading your LCP image can cut load times by 40–60%. I've seen sites go from 4.2s LCP to 1.8s just by switching their hero image from JPEG to AVIF and preloading it properly.
         </p>
 
+        <ArticleFigure
+          src="/images/articles/lcp-filmstrip.svg"
+          width={1000}
+          height={330}
+          alt="Filmstrip of two page loads. With an unoptimized hero image the image area stays empty until 3.0 seconds; with an optimized, preloaded image it appears at 1.0 second."
+          caption="Illustrative filmstrip: the hero image is usually the LCP element, so its size and loading priority decide your LCP score."
+        />
+
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Cumulative Layout Shift (CLS)</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Ever had content jump around as a page loads? That's CLS. Images are usually the culprit. Skip width and height attributes and the browser doesn't know how much space to reserve—so everything shifts when the image finally pops in.
@@ -76,6 +85,14 @@ export default function WebPerformanceGuide() {
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           The fix is stupidly simple: always set width and height on your <code>img</code> tags. Even if you're using CSS for sizing, those HTML attributes let browsers reserve the right amount of space before the image loads. Zero jank, zero effort.
         </p>
+
+        <ArticleFigure
+          src="/images/articles/layout-shift.svg"
+          width={1000}
+          height={330}
+          alt="Left: text at the top of a page jumps down when an image without dimensions loads above it. Right: a placeholder reserves the image’s space, so nothing moves."
+          caption="Setting width and height lets the browser reserve space before the image arrives, which keeps CLS at zero."
+        />
 
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Time to Interactive (TTI)</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
