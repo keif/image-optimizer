@@ -94,9 +94,12 @@ chmod +x image-optimizer-*
 
 ## Platform Support
 
-- macOS (Intel & Apple Silicon)
-- Linux (x64 & ARM)
-- Windows (x64)
+Prebuilt release binaries:
+
+- macOS (Apple Silicon)
+- Linux (x86_64)
+
+Other platforms (Intel Mac, Linux ARM, Windows) can build from source.
 
 Note: Due to CGO/libvips requirements, build on target platform for best results.
 

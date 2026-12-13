@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Intel macOS (darwin-amd64) builds of the standalone app and API server. Homebrew no longer ships libvips bottles for Intel macOS, so they can't be built reliably in CI. The Intel Mac CLI (`imgopt-darwin-amd64`) is still released; for the app or API on an Intel Mac, use Docker or build from source.
+
+### Security
+
+- Manual release runs pass the version input through an environment variable and reject anything that is not a `vX.Y.Z[-suffix]` version, closing a shell injection in the release workflow.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

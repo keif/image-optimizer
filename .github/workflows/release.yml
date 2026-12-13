@@ -25,9 +25,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-15-intel  # x86_64
-            platform: darwin
-            arch: amd64
+          # No Intel macOS build: Homebrew ships no vips bottles for it (Tier 3),
+          # so brew builds the whole dependency tree from source and fails.
           - os: macos-latest  # arm64 (M1)
             platform: darwin
             arch: arm64
@@ -190,9 +189,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-15-intel  # x86_64
-            platform: darwin
-            arch: amd64
+          # No Intel macOS build: Homebrew ships no vips bottles for it (Tier 3),
+          # so brew builds the whole dependency tree from source and fails.
           - os: macos-latest  # arm64 (M1)
             platform: darwin
             arch: arm64
