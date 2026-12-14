@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" font-family="Helvetica, Arial, sans-serif">
+  <title>Without width and height the image pushes text down when it loads; with them the space is reserved</title>
+  <defs>
+    <linearGradient id="photo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#93c5fd"/><stop offset="0.45" stop-color="#e2e8f0"/>
+      <stop offset="0.55" stop-color="#5eead4"/><stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+    <style>
+      .h { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 14px; fill: #475569; }
+      .t { font-size: 13px; fill: #64748b; text-anchor: middle; }
+      .lcp { font-size: 13px; font-weight: 700; fill: #7c3aed; text-anchor: middle; }
+      .frame { fill: #ffffff; stroke: #cbd5e1; }
+      .line { fill: #cbd5e1; }
+      .empty { fill: #f1f5f9; }
+    </style>
+  </defs>
+
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker></defs>
+  <rect width="1000" height="330" rx="12" fill="#f8fafc"/>
+  <text class="h" x="40" y="40">No width or height</text>
+  <text class="t" x="125.0" y="76">Before image loads</text>
+  <text class="t" x="375.0" y="76">After image loads</text>
+  <text class="h" x="530" y="40">Width and height set</text>
+  <text class="t" x="615.0" y="76">Before image loads</text>
+  <text class="t" x="865.0" y="76">After image loads</text>
+  <rect class="frame" x="40" y="90" width="170" height="120" rx="4"/>
+  <rect x="40" y="90" width="170" height="10" rx="4" fill="#334155"/>
+  <rect class="line" x="48" y="106.0" width="138.6" height="5" rx="2"/>
+  <rect class="line" x="48" y="115.0" width="115.5" height="5" rx="2"/>
+  <rect class="line" x="48" y="124.0" width="130.9" height="5" rx="2"/>
+  <rect class="frame" x="290" y="90" width="170" height="120" rx="4"/>
+  <rect x="290" y="90" width="170" height="10" rx="4" fill="#334155"/>
+  <rect x="298" y="106" width="154" height="54.0" fill="url(#photo)"/>
+  <rect class="line" x="298" y="166.0" width="138.6" height="5" rx="2"/>
+  <rect class="line" x="298" y="175.0" width="115.5" height="5" rx="2"/>
+  <rect class="line" x="298" y="184.0" width="130.9" height="5" rx="2"/>
+  <path d="M232 150 h44" stroke="#dc2626" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="40" y="250" font-size="15" font-weight="700" fill="#dc2626">Text jumps down: layout shift (CLS)</text>
+  <rect class="frame" x="530" y="90" width="170" height="120" rx="4"/>
+  <rect x="530" y="90" width="170" height="10" rx="4" fill="#334155"/>
+  <rect class="empty" x="538" y="106" width="154" height="54.0" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <rect class="line" x="538" y="166.0" width="138.6" height="5" rx="2"/>
+  <rect class="line" x="538" y="175.0" width="115.5" height="5" rx="2"/>
+  <rect class="line" x="538" y="184.0" width="130.9" height="5" rx="2"/>
+  <rect class="frame" x="780" y="90" width="170" height="120" rx="4"/>
+  <rect x="780" y="90" width="170" height="10" rx="4" fill="#334155"/>
+  <rect x="788" y="106" width="154" height="54.0" fill="url(#photo)"/>
+  <rect class="line" x="788" y="166.0" width="138.6" height="5" rx="2"/>
+  <rect class="line" x="788" y="175.0" width="115.5" height="5" rx="2"/>
+  <rect class="line" x="788" y="184.0" width="130.9" height="5" rx="2"/>
+  <text x="530" y="250" font-size="15" font-weight="700" fill="#15803d">Space reserved: nothing moves</text>
+  <text class="sub" x="530" y="274">&lt;img src="hero.webp" width="1200" height="800" alt="…"&gt;</text>
+</svg>

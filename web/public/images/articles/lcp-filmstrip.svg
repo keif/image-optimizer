@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" font-family="Helvetica, Arial, sans-serif">
+  <title>Filmstrip: an unoptimized hero image delays Largest Contentful Paint until 3.0 s; the optimized one paints at 1.0 s</title>
+  <defs>
+    <linearGradient id="photo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#93c5fd"/><stop offset="0.45" stop-color="#e2e8f0"/>
+      <stop offset="0.55" stop-color="#5eead4"/><stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+    <style>
+      .h { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 14px; fill: #475569; }
+      .t { font-size: 13px; fill: #64748b; text-anchor: middle; }
+      .lcp { font-size: 13px; font-weight: 700; fill: #7c3aed; text-anchor: middle; }
+      .frame { fill: #ffffff; stroke: #cbd5e1; }
+      .line { fill: #cbd5e1; }
+      .empty { fill: #f1f5f9; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="330" rx="12" fill="#f8fafc"/>
+  <text class="t" x="260.0" y="34">0.5 s</text>
+  <text class="t" x="390.0" y="34">1.0 s</text>
+  <text class="t" x="520.0" y="34">1.5 s</text>
+  <text class="t" x="650.0" y="34">2.0 s</text>
+  <text class="t" x="780.0" y="34">2.5 s</text>
+  <text class="t" x="910.0" y="34">3.0 s</text>
+  <text class="h" x="24" y="86">Unoptimized</text><text class="sub" x="24" y="108">2.4 MB JPEG</text>
+  <rect class="frame" x="200" y="50" width="120" height="84" rx="4"/>
+  <rect x="200" y="50" width="120" height="10" rx="4" fill="#334155"/>
+  <rect class="frame" x="330" y="50" width="120" height="84" rx="4"/>
+  <rect x="330" y="50" width="120" height="10" rx="4" fill="#334155"/>
+  <rect class="empty" x="338" y="66" width="104" height="37.8" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <rect class="line" x="338" y="109.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="338" y="118.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="338" y="127.8" width="88.4" height="5" rx="2"/>
+  <rect class="frame" x="460" y="50" width="120" height="84" rx="4"/>
+  <rect x="460" y="50" width="120" height="10" rx="4" fill="#334155"/>
+  <rect class="empty" x="468" y="66" width="104" height="37.8" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <rect class="line" x="468" y="109.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="468" y="118.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="468" y="127.8" width="88.4" height="5" rx="2"/>
+  <rect class="frame" x="590" y="50" width="120" height="84" rx="4"/>
+  <rect x="590" y="50" width="120" height="10" rx="4" fill="#334155"/>
+  <rect class="empty" x="598" y="66" width="104" height="37.8" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <rect class="line" x="598" y="109.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="598" y="118.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="598" y="127.8" width="88.4" height="5" rx="2"/>
+  <rect class="frame" x="720" y="50" width="120" height="84" rx="4"/>
+  <rect x="720" y="50" width="120" height="10" rx="4" fill="#334155"/>
+  <rect x="728" y="66" width="104" height="18.9" fill="url(#photo)"/>
+  <rect class="line" x="728" y="109.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="728" y="118.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="728" y="127.8" width="88.4" height="5" rx="2"/>
+  <rect class="frame" x="850" y="50" width="120" height="84" rx="4"/>
+  <rect x="850" y="50" width="120" height="10" rx="4" fill="#334155"/>
+  <rect x="858" y="66" width="104" height="37.8" fill="url(#photo)"/>
+  <rect class="line" x="858" y="109.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="858" y="118.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="858" y="127.8" width="88.4" height="5" rx="2"/>
+  <rect x="846" y="46" width="128" height="92" rx="6" fill="none" stroke="#7c3aed" stroke-width="3"/>
+  <text class="lcp" x="910.0" y="156">LCP 3.0 s</text>
+  <text class="h" x="24" y="216">Optimized</text><text class="sub" x="24" y="238">180 KB WebP, preloaded</text>
+  <rect class="frame" x="200" y="180" width="120" height="84" rx="4"/>
+  <rect x="200" y="180" width="120" height="10" rx="4" fill="#334155"/>
+  <rect class="frame" x="330" y="180" width="120" height="84" rx="4"/>
+  <rect x="330" y="180" width="120" height="10" rx="4" fill="#334155"/>
+  <rect x="338" y="196" width="104" height="37.8" fill="url(#photo)"/>
+  <rect class="line" x="338" y="239.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="338" y="248.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="338" y="257.8" width="88.4" height="5" rx="2"/>
+  <rect x="326" y="176" width="128" height="92" rx="6" fill="none" stroke="#7c3aed" stroke-width="3"/>
+  <text class="lcp" x="390.0" y="286">LCP 1.0 s</text>
+  <rect class="frame" x="460" y="180" width="120" height="84" rx="4"/>
+  <rect x="460" y="180" width="120" height="10" rx="4" fill="#334155"/>
+  <rect x="468" y="196" width="104" height="37.8" fill="url(#photo)"/>
+  <rect class="line" x="468" y="239.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="468" y="248.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="468" y="257.8" width="88.4" height="5" rx="2"/>
+  <rect class="frame" x="590" y="180" width="120" height="84" rx="4"/>
+  <rect x="590" y="180" width="120" height="10" rx="4" fill="#334155"/>
+  <rect x="598" y="196" width="104" height="37.8" fill="url(#photo)"/>
+  <rect class="line" x="598" y="239.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="598" y="248.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="598" y="257.8" width="88.4" height="5" rx="2"/>
+  <rect class="frame" x="720" y="180" width="120" height="84" rx="4"/>
+  <rect x="720" y="180" width="120" height="10" rx="4" fill="#334155"/>
+  <rect x="728" y="196" width="104" height="37.8" fill="url(#photo)"/>
+  <rect class="line" x="728" y="239.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="728" y="248.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="728" y="257.8" width="88.4" height="5" rx="2"/>
+  <rect class="frame" x="850" y="180" width="120" height="84" rx="4"/>
+  <rect x="850" y="180" width="120" height="10" rx="4" fill="#334155"/>
+  <rect x="858" y="196" width="104" height="37.8" fill="url(#photo)"/>
+  <rect class="line" x="858" y="239.8" width="93.6" height="5" rx="2"/>
+  <rect class="line" x="858" y="248.8" width="78.0" height="5" rx="2"/>
+  <rect class="line" x="858" y="257.8" width="88.4" height="5" rx="2"/>
+  <text x="976" y="316" font-size="12" fill="#64748b" text-anchor="end">Illustrative filmstrip, not a measured trace</text>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" font-family="Helvetica, Arial, sans-serif">
+  <title>Request waterfall: 24 icons over HTTP/1.1, 24 icons over HTTP/2, and one sprite sheet</title>
+  <defs>
+    <style>
+      .h { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 14px; fill: #475569; }
+      .ax { font-size: 12px; fill: #64748b; text-anchor: middle; }
+      .wait { fill: #cbd5e1; } .dl { fill: #7c3aed; } .q { fill: #fde68a; }
+    </style>
+  </defs>
+  <rect width="1000" height="560" rx="12" fill="#f8fafc"/>
+  <!-- Time axis: x = 200 + ms * 1.5 (0–500 ms) -->
+  <g stroke="#e2e8f0">
+    <line x1="200" y1="40" x2="200" y2="500"/><line x1="350" y1="40" x2="350" y2="500"/>
+    <line x1="500" y1="40" x2="500" y2="500"/><line x1="650" y1="40" x2="650" y2="500"/>
+    <line x1="800" y1="40" x2="800" y2="500"/><line x1="950" y1="40" x2="950" y2="500"/>
+  </g>
+  <g class="ax"><text x="200" y="520">0 ms</text><text x="350" y="520">100</text><text x="500" y="520">200</text><text x="650" y="520">300</text><text x="800" y="520">400</text><text x="950" y="520">500</text></g>
+
+  <!-- HTTP/1.1: 6 connections, 4 waves of 6 requests, each ~100 ms round trip + 10 ms download -->
+  <text x="20" y="70" class="h">HTTP/1.1</text>
+  <text x="20" y="92" class="sub">24 icons, 6 connections</text><text x="20" y="112" class="sub">(each row = 6 requests)</text>
+  <g>
+    <rect class="wait" x="200" y="56" width="150" height="40"/><rect class="dl" x="350" y="56" width="15" height="40"/>
+    <rect class="q" x="200" y="104" width="165" height="40"/><rect class="wait" x="365" y="104" width="150" height="40"/><rect class="dl" x="515" y="104" width="15" height="40"/>
+    <rect class="q" x="200" y="152" width="330" height="40"/><rect class="wait" x="530" y="152" width="150" height="40"/><rect class="dl" x="680" y="152" width="15" height="40"/>
+    <rect class="q" x="200" y="200" width="495" height="40"/><rect class="wait" x="695" y="200" width="150" height="40"/><rect class="dl" x="845" y="200" width="15" height="40"/>
+  </g>
+  <text x="870" y="226" class="sub" font-weight="700">≈ 440 ms</text>
+
+  <!-- HTTP/2: all 24 multiplexed on one connection -->
+  <text x="20" y="300" class="h">HTTP/2</text>
+  <text x="20" y="322" class="sub">24 icons, 1 connection</text>
+  <rect class="wait" x="200" y="286" width="150" height="40"/><rect class="dl" x="350" y="286" width="60" height="40"/>
+  <text x="420" y="312" class="sub" font-weight="700">≈ 140 ms</text>
+
+  <!-- Sprite sheet: one request -->
+  <text x="20" y="400" class="h">Sprite sheet</text>
+  <text x="20" y="422" class="sub">1 image, 1 request</text>
+  <rect class="wait" x="200" y="386" width="150" height="40"/><rect class="dl" x="350" y="386" width="45" height="40"/>
+  <text x="405" y="412" class="sub" font-weight="700">≈ 130 ms</text>
+
+  <!-- Legend -->
+  <g class="sub">
+    <rect class="q" x="200" y="456" width="16" height="16"/><text x="222" y="469">Queued (no free connection)</text>
+    <rect class="wait" x="440" y="456" width="16" height="16"/><text x="462" y="469">Round trip (100 ms)</text>
+    <rect class="dl" x="630" y="456" width="16" height="16"/><text x="652" y="469">Downloading</text>
+  </g>
+  <text x="980" y="548" font-size="12" fill="#64748b" text-anchor="end">Illustrative timings, not a benchmark</text>
+</svg>

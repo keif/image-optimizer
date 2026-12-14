@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -107,6 +108,14 @@ export default function SpriteSheetVsIndividualImages() {
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           <strong>Key Insight:</strong> HTTP/2 reduces but doesn't eliminate the sprite sheet advantage. For 30+ images or game assets, sprite sheets still load 2-3x faster.
         </p>
+
+        <ArticleFigure
+          src="/images/articles/request-waterfall.svg"
+          width={1000}
+          height={560}
+          alt="Request waterfall chart. Over HTTP/1.1, 24 icons queue on 6 connections and finish around 440 ms. Over HTTP/2 they finish around 140 ms, and a single sprite sheet around 130 ms."
+          caption="Illustrative waterfall with a 100 ms round trip. HTTP/2 removes most of the queueing that made sprites essential, though one request still edges out 24."
+        />
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Mobile Networks: Sprite Sheets Still Crucial</h3>
         <blockquote className="border-l-4 border-purple-500 pl-4 italic text-gray-600 dark:text-gray-400 my-6">
           <strong>Pro Tip:</strong> Sprite sheets still matter on mobile—latency is the real bottleneck.
