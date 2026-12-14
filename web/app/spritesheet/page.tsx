@@ -314,7 +314,7 @@ export default function SpritesheetPage() {
                   <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
                     Packing Failed
                   </h3>
-                  <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                  <p className="rr-mask text-sm text-red-700 dark:text-red-300 mt-1">
                     {error}
                   </p>
                 </div>
