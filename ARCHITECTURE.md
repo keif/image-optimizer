@@ -230,7 +230,7 @@ RATE_LIMIT_WINDOW=1m
 ### Privacy-First Architecture
 
 - In-memory processing with no disk persistence
-- No cookies, analytics, or usage tracking
+- No cookies of our own; anonymous page views and events via self-hosted Umami (no IPs stored)
 - No optimization history—fully stateless
 - GDPR-friendly by design
 - Open source for transparency and audits
@@ -469,7 +469,7 @@ imgopt --config optimize.json
 
 - **No persistent storage**: All processing in-memory
 - **No logging of images**: Zero data retention
-- **No tracking**: No analytics or telemetry
+- **No user tracking**: Cookie-free, self-hosted Umami analytics only
 - **Temporary processing**: Files discarded after response
 
 ### Input Validation

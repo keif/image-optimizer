@@ -125,23 +125,6 @@ export default function RootLayout({
           </footer>
           <SupportBanner />
         </div>
-        <Script
-          id="goatcounter-config"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.goatcounter = {
-                path: function(p) { return 'sosquishy.io' + p }
-              };
-            `
-          }}
-        />
-        <Script
-          data-goatcounter="https://baker.goatcounter.com/count"
-          async
-          src="//gc.zgo.at/count.js"
-          strategy="afterInteractive"
-        />
         {/* Umami (self-hosted). Rendered only in production builds with
             NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set. */}
         {UMAMI_ENABLED && (

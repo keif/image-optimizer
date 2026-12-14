@@ -133,9 +133,11 @@ export default function PrivacyPage() {
             </p>
             <ul className="list-disc list-inside space-y-2 ml-4">
               <li>
-                <strong>Page View Analytics:</strong> Basic page view statistics via GoatCounter
-                and Umami (privacy-focused analytics; our Umami instance is self-hosted) to understand which
-                pages are visited. Neither uses cookies or stores IP addresses, and Umami honors your
+                <strong>Page View Analytics:</strong> Basic page view statistics via Umami, a
+                privacy-focused analytics tool we host ourselves, to understand which pages are visited. It
+                records the page, referring site, browser, operating system, device type, screen size,
+                language, and approximate location (country, region, city). It sets no cookies, uses your IP
+                address only to derive that approximate location and never stores it, and honors your
                 browser&apos;s Do Not Track setting.
               </li>
               <li>
@@ -192,21 +194,8 @@ export default function PrivacyPage() {
             </p>
             <ul className="list-disc list-inside space-y-2 ml-4">
               <li>
-                <strong>GoatCounter:</strong> Privacy-respecting analytics that doesn&apos;t track
-                personal data. Learn more at{' '}
-                <a
-                  href="https://www.goatcounter.com/help/privacy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-purple-600 dark:text-purple-400 hover:underline"
-                >
-                  GoatCounter&apos;s privacy policy
-                </a>
-                .
-              </li>
-              <li>
-                <strong>Umami:</strong> Privacy-focused analytics that we host ourselves, alongside
-                GoatCounter. It doesn&apos;t use cookies or store IP addresses, and it receives only page
+                <strong>Umami:</strong> Privacy-focused analytics that we host ourselves, so page view
+                data is not shared with a third party. It doesn&apos;t use cookies or store IP addresses, and it receives only page
                 views and the anonymous events described above.
               </li>
               <li>

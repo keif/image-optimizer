@@ -316,7 +316,7 @@ if (process.env.NEXT_PUBLIC_ENABLE_ADS === 'false') {
 2. **EPMV:** Earnings per 1000 visitors (track in Ezoic dashboard)
 3. **Ad Blocker Rate:** % of users blocking ads (industry avg: 25-40%)
 4. **Donation Rate:** % of ad blocker users who donate
-5. **Bounce Rate:** Ensure ads don't hurt UX (monitor in GoatCounter)
+5. **Bounce Rate:** Ensure ads don't hurt UX (monitor in Umami)
 
 ---
 

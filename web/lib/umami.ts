@@ -1,5 +1,5 @@
 /**
- * Umami analytics (self-hosted), loaded beside GoatCounter.
+ * Umami analytics (self-hosted).
  *
  * Tracking is fully off unless this is a production build AND both
  * NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID are set at build
@@ -12,8 +12,8 @@
 /** Base URL of the Umami instance, without a trailing slash. */
 export const UMAMI_HOST = (process.env.NEXT_PUBLIC_UMAMI_HOST ?? '').replace(/\/+$/, '');
 export const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? '';
-/** Tracker file name on the Umami host (optional NEXT_PUBLIC_UMAMI_SCRIPT_NAME, default crumbs.js). */
-export const UMAMI_SCRIPT_NAME = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_NAME?.trim() || 'crumbs.js';
+/** Tracker file name on the Umami host (optional NEXT_PUBLIC_UMAMI_SCRIPT_NAME, default script.js, Umami's own default). */
+export const UMAMI_SCRIPT_NAME = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_NAME?.trim() || 'script.js';
 
 /** Only production hosts are counted; dev, staging and the standalone binary never are. */
 export const UMAMI_DOMAINS = 'sosquishy.io';

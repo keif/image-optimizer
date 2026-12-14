@@ -121,8 +121,6 @@ Environment variables drive behavior (see `.env.example`). Key options:
 - `API_KEY_AUTH_ENABLED` + `PUBLIC_OPTIMIZATION_ENABLED`
 - `METRICS_ENABLED`
 - `ALLOWED_DOMAINS` – CSV of allowed hosts for remote fetches
-- `UMAMI_HOST`, `UMAMI_WEBSITE_ID` – optional self-hosted Umami analytics for the web UI (passed to the web build as `NEXT_PUBLIC_UMAMI_HOST` / `NEXT_PUBLIC_UMAMI_WEBSITE_ID`; empty = off, production builds only, also added to the CSP)
-- `UMAMI_SCRIPT_NAME` – optional tracker file name on the Umami host (passed as `NEXT_PUBLIC_UMAMI_SCRIPT_NAME`; defaults to `crumbs.js`)
 
 ```bash
 PORT=8080
@@ -131,6 +129,15 @@ RATE_LIMIT_WINDOW=1m
 API_KEY_AUTH_ENABLED=true
 ALLOWED_DOMAINS=cloudinary.com,imgur.com,example.com
 ```
+
+The web app (`web/`) reads these at build time. `NEXT_PUBLIC_*` values are inlined into the bundle, so pass them as Docker build args, not runtime env:
+
+- `NEXT_PUBLIC_API_URL` – API base URL the browser calls
+- `NEXT_PUBLIC_UMAMI_HOST` – base URL of the self-hosted Umami instance, no trailing slash. Its origin is added to the CSP `script-src` and `connect-src`.
+- `NEXT_PUBLIC_UMAMI_WEBSITE_ID` – Umami website ID
+- `NEXT_PUBLIC_UMAMI_SCRIPT_NAME` – optional tracker file name on the Umami host (default `script.js`)
+
+Analytics loads only in production builds with both Umami values set, and only counts visits on `sosquishy.io`. Production sets them in `docker-compose.prod.yml`; local dev and forks leave them unset and send nothing (see `web/.env.local.example`).
 
 ## Security
 
