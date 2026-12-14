@@ -45,6 +45,8 @@ const nextConfig = {
               // iframe for fraud detection and nests a www.google.com iframe inside
               // it for identity / fingerprinting).
               "frame-src 'self' https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googlesyndication.com https://*.adtrafficquality.google https://www.google.com",
+              // Umami's heatmap recorder runs its compression in a blob: worker
+              "worker-src 'self' blob:",
               // Disallow objects
               "object-src 'none'",
               // Base URI restriction

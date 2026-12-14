@@ -86,7 +86,7 @@ export default function ImageUploader({ onImageSelected, disabled }: ImageUpload
         >
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
           <p className="text-sm text-red-800 dark:text-red-300">
-            {unsupportedFiles.join(', ')} {unsupportedFiles.length === 1 ? "isn't a" : "aren't"} supported image
+            <span className="rr-mask">{unsupportedFiles.join(', ')}</span> {unsupportedFiles.length === 1 ? "isn't a" : "aren't"} supported image
             {unsupportedFiles.length === 1 ? '' : 's'}. Use JPEG, PNG, WebP, GIF, or AVIF.
           </p>
         </div>

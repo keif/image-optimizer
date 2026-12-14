@@ -136,7 +136,7 @@ export default function Home() {
                   />
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                  {selectedFile.name} ({(selectedFile.size / 1024).toFixed(2)} KB)
+                  <span className="rr-mask">{selectedFile.name}</span> ({(selectedFile.size / 1024).toFixed(2)} KB)
                 </p>
               </div>
 

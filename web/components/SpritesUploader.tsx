@@ -116,7 +116,7 @@ export default function SpritesUploader({ onFilesSelected }: SpritesUploaderProp
               <img
                 src={preview.url}
                 alt={preview.file.name}
-                className="w-full h-full object-contain"
+                className="rr-block w-full h-full object-contain"
               />
               <button
                 onClick={() => removeFile(index)}
@@ -125,7 +125,7 @@ export default function SpritesUploader({ onFilesSelected }: SpritesUploaderProp
               >
                 <X className="w-3 h-3" />
               </button>
-              <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 truncate">
+              <div className="rr-mask absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs p-1 truncate">
                 {preview.file.name}
               </div>
             </div>

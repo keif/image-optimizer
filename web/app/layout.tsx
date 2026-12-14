@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import SupportBanner from "@/components/SupportBanner";
 import SocialLinks from "@/components/SocialLinks";
-import { UMAMI_DOMAINS, UMAMI_ENABLED, UMAMI_HOST, UMAMI_SCRIPT_NAME, UMAMI_WEBSITE_ID } from "@/lib/umami";
+import { UMAMI_DOMAINS, UMAMI_ENABLED, UMAMI_HOST, UMAMI_RECORDER_SRC, UMAMI_SCRIPT_NAME, UMAMI_WEBSITE_ID } from "@/lib/umami";
 
 export const metadata: Metadata = {
   title: "Squish - Image Optimizer",
@@ -138,6 +138,22 @@ export default function RootLayout({
             data-do-not-track="true"
             strategy="afterInteractive"
           />
+        )}
+        {/* Umami heatmap recorder. recorder.js reads only data-website-id, so
+            the Do Not Track and domain checks script.js does are repeated here. */}
+        {UMAMI_ENABLED && (
+          <Script id="umami-recorder" strategy="afterInteractive">
+            {`(function () {
+              var dnt = navigator.doNotTrack || window.doNotTrack;
+              if (dnt === '1' || dnt === 'yes') return;
+              if (location.hostname !== ${JSON.stringify(UMAMI_DOMAINS)}) return;
+              var s = document.createElement('script');
+              s.src = ${JSON.stringify(UMAMI_RECORDER_SRC)};
+              s.defer = true;
+              s.setAttribute('data-website-id', ${JSON.stringify(UMAMI_WEBSITE_ID)});
+              document.head.appendChild(s);
+            })();`}
+          </Script>
         )}
         <Script
           id="adsbygoogle-loader"
