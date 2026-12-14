@@ -8,6 +8,7 @@ import ResultsDisplay from '@/components/ResultsDisplay';
 import { AdSlot } from '@/components/AdSlot';
 import { apiClient } from '@/lib/api';
 import { ADSENSE_SLOTS } from '@/lib/adsense';
+import { trackEvent, countBucket, savingsBucket, formatLabel } from '@/lib/umami';
 import { OptimizationOptions, OptimizationResult } from '@/lib/types';
 import { Loader2, AlertCircle } from 'lucide-react';
 
@@ -55,6 +56,12 @@ export default function Home() {
       // Then get the optimized image
       const blob = await apiClient.optimizeImageAndDownload(selectedFile, options);
       setOptimizedBlob(blob);
+
+      trackEvent('image_optimized', {
+        output_format: formatLabel(options.format || metadata.format),
+        batch: countBucket(1),
+        savings: savingsBucket(metadata.originalSize, metadata.optimizedSize),
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to optimize image');
       console.error('Optimization error:', err);
@@ -76,6 +83,11 @@ export default function Home() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+
+    trackEvent('image_downloaded', {
+      output_format: formatLabel(options.format || result?.format),
+      count: countBucket(1),
+    });
   };
 
   const handleReset = () => {

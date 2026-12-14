@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrackedLink from "@/components/TrackedLink";
 import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
@@ -499,12 +500,14 @@ export default function SpriteSheetVsIndividualImages() {
           <p className="text-lg mb-6 text-purple-100">
             Use our free sprite sheet packer to combine your images efficiently
           </p>
-          <Link
+          <TrackedLink
+            event="article_tool_clicked"
+            eventData={{ article: "sprite-sheets-vs-individual-images" }}
             href="/spritesheet"
             className="inline-block px-8 py-3 bg-white text-purple-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors"
           >
             Try Spritesheet Packer
-          </Link>
+          </TrackedLink>
         </div>
         <div className="not-prose mt-12 p-6 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">

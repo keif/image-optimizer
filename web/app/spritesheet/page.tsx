@@ -9,6 +9,10 @@ import SpritesheetResults from '@/components/SpritesheetResults';
 import ProgressIndicator from '@/components/ProgressIndicator';
 import { packSprites, optimizeSpritesheet } from '@/lib/api';
 import { PackingOptions, PackingResult, SpritesheetOptimizationOptions } from '@/lib/types';
+import { trackEvent } from '@/lib/umami';
+
+// The web UI sends no packingMode, so the API packs with its default, 'smart'.
+const PACKING_MODE = 'smart';
 
 type Mode = 'pack' | 'import';
 
@@ -94,6 +98,7 @@ export default function SpritesheetPage() {
       ]);
 
       setResult(packingResult);
+      trackEvent('spritesheet_packed', { mode: PACKING_MODE });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to pack sprites');
       console.error('Packing error:', err);
@@ -136,6 +141,7 @@ export default function SpritesheetPage() {
       ]);
 
       setResult(optimizationResult);
+      trackEvent('spritesheet_packed', { mode: PACKING_MODE });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to optimize spritesheet');
       console.error('Optimization error:', err);
