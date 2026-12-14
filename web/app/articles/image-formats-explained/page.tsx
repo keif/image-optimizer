@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
+import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -112,6 +113,14 @@ export default function ImageFormatsGuide() {
           There are two main flavors of PNG. PNG-8 handles up to 256 colors (like GIF) and offers on/off transparency. PNG-24 supports millions of colors and smooth, gradient transparency thanks to its alpha channel.
         </p>
 
+        <ArticleFigure
+          src="/images/articles/png8-vs-png24.webp"
+          width={1248}
+          height={486}
+          alt="Two versions of a steamy hot-spring scene: PNG-24 at 132 KB and PNG-8 with a 256-colour palette at 37 KB, which look almost the same."
+          caption="PNG-24 vs PNG-8 on a photo crop (zoomed 2×). The 256-colour palette cuts the file by about 70% and merges subtle shades; on flat graphics the loss is usually invisible."
+        />
+
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Strengths of PNG</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300">
           <li>
@@ -127,6 +136,14 @@ export default function ImageFormatsGuide() {
             <strong>Universal support:</strong> PNG works in every browser and on every device.
           </li>
         </ul>
+
+        <ArticleFigure
+          src="/images/articles/transparency-jpeg-vs-png.webp"
+          width={1088}
+          height={506}
+          alt="A purple cartoon blob on a teal background. On the left its soft shadow blends into the background; on the right it sits inside a white square."
+          caption="Alpha transparency in practice. PNG and WebP blend edges and shadows into any background; JPEG has no alpha channel, so the background gets baked in."
+        />
 
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Weaknesses of PNG</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300">
@@ -366,6 +383,15 @@ export default function ImageFormatsGuide() {
 
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
         {/* So, how do you actually choose? Here’s a quick guide. */}
+
+        <ArticleFigure
+          src="/images/articles/format-comparison.webp"
+          width={1248}
+          height={956}
+          alt="The same crop of a forested hillside saved as JPEG (151 KB), PNG (2147 KB), WebP (117 KB) and AVIF (71 KB), all visually similar."
+          caption="One 1200px photo in four formats, cropped and zoomed 4×. At similar visual quality AVIF is less than half the size of JPEG, and lossless PNG is a poor fit for photos."
+        />
+
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Choosing the Right Format</h2>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Not sure which format to use? Here’s a quick cheat sheet for picking the best one for your images:

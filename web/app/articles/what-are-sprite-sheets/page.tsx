@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
+import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -106,6 +107,15 @@ export default function WhatAreSpriteSheets() {
           Perfect for character animations or anything where every frame is identical in size.
         </p>
 
+        <ArticleFigure
+          src="/images/articles/sprite-sheet-grid.png"
+          width={384}
+          height={192}
+          alt="A 4×2 sprite sheet of pixel-art game items: heart, star, coin, key, gem, lightning bolt, shield and potion."
+          pixelated
+          caption="A grid sprite sheet: eight 96×96 frames in one 384×192 PNG, with frame N at x = (N % 4) × 96, y = floor(N / 4) × 96."
+        />
+
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Packed/Optimized Sprite Sheets</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           But what if your sprites are all different sizes—like a mix of 16×16 and 128×64 icons? Grids waste a ton of space. Packed sprite sheets use clever algorithms to fit everything together tightly, minimizing empty pixels.
@@ -113,6 +123,14 @@ export default function WhatAreSpriteSheets() {
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Algorithms like MaxRects or Guillotine arrange sprites like a jigsaw puzzle. You end up with a denser sheet, but now you need metadata (usually JSON or XML) to tell your code where each sprite lives.
         </p>
+
+        <ArticleFigure
+          src="/images/articles/grid-vs-packed.svg"
+          width={1000}
+          height={360}
+          alt="Eight rectangles of different sizes laid out in a fixed grid with lots of hatched empty space, and the same rectangles packed tightly with little empty space."
+          caption="The same eight sprites in a fixed grid and packed. Packing shrinks the sheet from 384×192 to 176×144, but frame positions now come from metadata."
+        />
 
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Sprite Sheet Metadata</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">

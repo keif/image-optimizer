@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
+import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -243,6 +244,14 @@ export default function BestPracticesGuide() {
   height="600"
 >`}</code>
         </pre>
+
+        <ArticleFigure
+          src="/images/articles/srcset-sizes.svg"
+          width={1000}
+          height={470}
+          alt="A phone, a tablet and a desktop monitor, each downloading a different image width: 400 pixels at 15 KB, 800 pixels at 52 KB and 1200 pixels at 117 KB."
+          caption="With srcset the browser picks the smallest file that covers the slot. A phone on a 1× screen downloads about an eighth of what the desktop does."
+        />
 
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">✓ Use Art Direction When Needed</h3>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">

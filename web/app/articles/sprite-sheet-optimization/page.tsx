@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
+import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -65,6 +66,14 @@ export default function SpriteSheetOptimization() {
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Why does this matter for performance? Every pixel of wasted space is memory your GPU has to allocate and bandwidth your users have to download. Tighter packing also means fewer texture swaps during rendering—and texture swaps are expensive. A well-packed sheet can mean the difference between 60fps and 45fps in a WebGL game.
         </p>
+
+        <ArticleFigure
+          src="/images/articles/grid-vs-packed.svg"
+          width={1000}
+          height={360}
+          alt="Eight rectangles of different sizes laid out in a fixed grid with lots of hatched empty space, and the same rectangles packed tightly with little empty space."
+          caption="A fixed grid wastes most of the sheet when sprite sizes vary. Packing the same sprites raises the used area from 29% to 84%."
+        />
 
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Format Selection: PNG vs WebP (and Why Power-of-Two Matters)</h2>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-13
+
+### Fixed
+
+- `imgopt --version` reported `1.0.0` in every release because the version was a constant, which `-ldflags -X` cannot set. It now reports the release tag, or `dev` for local builds.
+
+## [0.2.1] - 2026-12-13
+
+### Fixed
+
+- Build against libvips 8.19, which no longer installs the deprecated `vips7compat.h` header by default. bimg is pinned to upstream commit `28a4cce` (v1.1.9 plus the header removal), because no tagged bimg release includes it.
+- INSTALL.md listed downloads that were never published (Linux ARM and Windows standalone/server); it now lists only real release assets.
+
 ### Removed
 
 - Intel macOS (darwin-amd64) builds of the standalone app and API server. Homebrew no longer ships libvips bottles for Intel macOS, so they can't be built reliably in CI. The Intel Mac CLI (`imgopt-darwin-amd64`) is still released; for the app or API on an Intel Mac, use Docker or build from source.
@@ -124,6 +137,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MaxRects bin packing algorithm
 - Multiple output format support (JSON, CSS, CSV, XML, Sparrow, Unity, Godot)
 
-[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/keif/image-optimizer/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/keif/image-optimizer/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/keif/image-optimizer/compare/v0.1.2-beta.4...v0.2.0
 [0.1.1-beta.3]: https://github.com/keif/image-optimizer/releases/tag/v0.1.1-beta.3

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" font-family="Helvetica, Arial, sans-serif">
+  <title>The same eight sprites in a fixed grid and tightly packed</title>
+  <defs>
+    <pattern id="waste" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#f1f5f9"/><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="3"/>
+    </pattern>
+    <style>
+      .s { stroke: #1e1b4b; stroke-width: 1.5; }
+      .a { fill: #a78bfa; } .b { fill: #38bdf8; } .c { fill: #4ade80; } .d { fill: #facc15; }
+      .lbl { font-size: 13px; font-weight: 700; fill: #1e1b4b; text-anchor: middle; dominant-baseline: middle; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 16px; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1000" height="360" rx="12" fill="#f8fafc"/>
+
+  <!-- Grid: every cell sized for the largest sprite (96×96), drawn at 1.25× -->
+  <text x="30" y="44" class="h">Fixed grid</text>
+  <text x="30" y="70" class="sub">384 × 192 px sheet · 29% of the area holds pixels</text>
+  <g transform="translate(30 90) scale(1.25)">
+    <rect width="384" height="192" fill="url(#waste)" stroke="#94a3b8"/>
+    <g stroke="#94a3b8" stroke-dasharray="4 3"><line x1="96" y1="0" x2="96" y2="192"/><line x1="192" y1="0" x2="192" y2="192"/><line x1="288" y1="0" x2="288" y2="192"/><line x1="0" y1="96" x2="384" y2="96"/></g>
+    <rect class="s a" x="0" y="0" width="64" height="64"/><text class="lbl" x="32" y="32">A</text>
+    <rect class="s b" x="96" y="0" width="32" height="32"/><text class="lbl" x="112" y="16">B</text>
+    <rect class="s c" x="192" y="0" width="48" height="96"/><text class="lbl" x="216" y="48">C</text>
+    <rect class="s d" x="288" y="0" width="96" height="32"/><text class="lbl" x="336" y="16">D</text>
+    <rect class="s b" x="0" y="96" width="32" height="64"/><text class="lbl" x="16" y="128">E</text>
+    <rect class="s c" x="96" y="96" width="64" height="48"/><text class="lbl" x="128" y="120">F</text>
+    <rect class="s d" x="192" y="96" width="32" height="32"/><text class="lbl" x="208" y="112">G</text>
+    <rect class="s a" x="288" y="96" width="48" height="48"/><text class="lbl" x="312" y="120">H</text>
+  </g>
+
+  <!-- Packed: same sprites, no fixed cells, drawn at 1.25× -->
+  <text x="560" y="44" class="h">Packed</text>
+  <text x="560" y="70" class="sub">176 × 144 px sheet · 84% of the area holds pixels</text>
+  <g transform="translate(560 90) scale(1.25)">
+    <rect width="176" height="144" fill="url(#waste)" stroke="#94a3b8"/>
+    <rect class="s c" x="0" y="0" width="48" height="96"/><text class="lbl" x="24" y="48">C</text>
+    <rect class="s d" x="48" y="0" width="96" height="32"/><text class="lbl" x="96" y="16">D</text>
+    <rect class="s a" x="48" y="32" width="64" height="64"/><text class="lbl" x="80" y="64">A</text>
+    <rect class="s b" x="112" y="32" width="32" height="64"/><text class="lbl" x="128" y="64">E</text>
+    <rect class="s b" x="144" y="0" width="32" height="32"/><text class="lbl" x="160" y="16">B</text>
+    <rect class="s d" x="144" y="32" width="32" height="32"/><text class="lbl" x="160" y="48">G</text>
+    <rect class="s c" x="0" y="96" width="64" height="48"/><text class="lbl" x="32" y="120">F</text>
+    <rect class="s a" x="64" y="96" width="48" height="48"/><text class="lbl" x="88" y="120">H</text>
+  </g>
+  <text x="560" y="300" class="sub">Hatched areas are empty pixels the browser or GPU</text>
+  <text x="560" y="322" class="sub">still has to download, decode and keep in memory.</text>
+</svg>

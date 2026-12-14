@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TrackedLink from "@/components/TrackedLink";
+import { ArticleFigure } from "@/components/ArticleFigure";
 import { Metadata } from "next";
 import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
@@ -196,6 +197,14 @@ export default function CompressionGuide() {
           For most web photos, a quality setting between 75 and 85 strikes a great balance—delivering 10–15x smaller files with little visible difference.
         </p>
 
+        <ArticleFigure
+          src="/images/articles/compression-quality-ladder.webp"
+          width={1248}
+          height={956}
+          alt="The same crop of a forested hillside saved as JPEG at quality 10, 30, 60 and 90. Quality 10 is a grid of flat blocks; quality 90 is indistinguishable from the original."
+          caption="The same 1200px photo at four JPEG quality settings, cropped and zoomed 4×. Going from quality 60 to 90 nearly triples the file for detail most people won’t notice."
+        />
+
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Common Lossy Compression Artifacts</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Recognizing the side effects of lossy compression helps you avoid pushing file sizes too low:
@@ -220,6 +229,14 @@ export default function CompressionGuide() {
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Heavy compression can blur away fine textures—think hair, grass, or fabric—leaving images looking soft or “smeared.”
         </p>
+
+        <ArticleFigure
+          src="/images/articles/compression-artifacts.webp"
+          width={1264}
+          height={486}
+          alt="Three panels: a photo crop broken into 8×8 blocks, bold letters with faint halos around their edges, and a purple gradient split into visible stripes."
+          caption="The three artifacts to watch for, zoomed so they’re easy to see. Blocking and ringing come from aggressive lossy settings; banding comes from too few colours."
+        />
 
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">When to Use Lossy Compression</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
@@ -377,6 +394,14 @@ export default function CompressionGuide() {
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Most images online use 4:2:0, which keeps file sizes low without noticeably affecting photo quality.
         </p>
+
+        <ArticleFigure
+          src="/images/articles/chroma-subsampling.webp"
+          width={1200}
+          height={662}
+          alt="Two near-identical zoomed crops where turquoise water meets an orange microbial mat, saved with 4:4:4 and 4:2:0 chroma subsampling."
+          caption="4:4:4 vs 4:2:0 at JPEG quality 90, zoomed 6×. Even this close the difference is hard to spot, and 4:2:0 saves about 12%."
+        />
 
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Testing and Measuring Compression Quality</h2>
