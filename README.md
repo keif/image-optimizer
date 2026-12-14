@@ -137,7 +137,7 @@ The web app (`web/`) reads these at build time. `NEXT_PUBLIC_*` values are inlin
 - `NEXT_PUBLIC_UMAMI_WEBSITE_ID` – Umami website ID
 - `NEXT_PUBLIC_UMAMI_SCRIPT_NAME` – optional tracker file name on the Umami host (default `script.js`)
 
-Analytics loads only in production builds with both Umami values set, and only counts visits on `sosquishy.io`. Production sets them in `docker-compose.prod.yml`; local dev and forks leave them unset and send nothing (see `web/.env.local.example`).
+Analytics goes through the shared `@fullybakedlabs/analytics` package (config in `web/lib/analytics.ts`). It loads only in production builds with both Umami values set, and only counts visits on `sosquishy.io`. Production sets them in `docker-compose.prod.yml`; local dev and forks leave them unset and send nothing (see `web/.env.local.example`).
 
 ## Security
 

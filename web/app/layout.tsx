@@ -4,7 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import SupportBanner from "@/components/SupportBanner";
 import SocialLinks from "@/components/SocialLinks";
-import { UMAMI_DOMAINS, UMAMI_ENABLED, UMAMI_HOST, UMAMI_RECORDER_SRC, UMAMI_SCRIPT_NAME, UMAMI_WEBSITE_ID } from "@/lib/umami";
+import { analyticsScript, recorderConfig } from "@/lib/analytics";
 
 export const metadata: Metadata = {
   title: "Squish - Image Optimizer",
@@ -125,32 +125,32 @@ export default function RootLayout({
           </footer>
           <SupportBanner />
         </div>
-        {/* Umami (self-hosted). Rendered only in production builds with
-            NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set. */}
-        {UMAMI_ENABLED && (
+        {/* Analytics (Umami, self-hosted, via @fullybakedlabs/analytics). Rendered only in
+            production builds with NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set. */}
+        {analyticsScript && (
           <Script
             id="umami"
-            src={`${UMAMI_HOST}/${UMAMI_SCRIPT_NAME}`}
-            data-website-id={UMAMI_WEBSITE_ID}
-            data-domains={UMAMI_DOMAINS}
+            src={analyticsScript.src}
+            data-website-id={analyticsScript.attrs["data-website-id"] as string}
+            data-domains={analyticsScript.attrs["data-domains"] as string}
             data-exclude-search="true"
             data-exclude-hash="true"
             data-do-not-track="true"
             strategy="afterInteractive"
           />
         )}
-        {/* Umami heatmap recorder. recorder.js reads only data-website-id, so
-            the Do Not Track and domain checks script.js does are repeated here. */}
-        {UMAMI_ENABLED && (
+        {/* Umami heatmap recorder (Umami-only, not in the shared package). recorder.js reads
+            only data-website-id, so the Do Not Track and domain checks script.js does are repeated here. */}
+        {recorderConfig && (
           <Script id="umami-recorder" strategy="afterInteractive">
             {`(function () {
               var dnt = navigator.doNotTrack || window.doNotTrack;
               if (dnt === '1' || dnt === 'yes') return;
-              if (location.hostname !== ${JSON.stringify(UMAMI_DOMAINS)}) return;
+              if (location.hostname !== ${JSON.stringify(recorderConfig.domain)}) return;
               var s = document.createElement('script');
-              s.src = ${JSON.stringify(UMAMI_RECORDER_SRC)};
+              s.src = ${JSON.stringify(recorderConfig.src)};
               s.defer = true;
-              s.setAttribute('data-website-id', ${JSON.stringify(UMAMI_WEBSITE_ID)});
+              s.setAttribute('data-website-id', ${JSON.stringify(recorderConfig.websiteId)});
               document.head.appendChild(s);
             })();`}
           </Script>

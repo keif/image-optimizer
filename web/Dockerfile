@@ -1,7 +1,8 @@
 # Dependencies stage
 FROM node:26-alpine AS deps
 
-RUN apk add --no-cache libc6-compat
+# git: the @fullybakedlabs/analytics dependency is installed from GitHub
+RUN apk add --no-cache libc6-compat git
 RUN npm install -g pnpm
 WORKDIR /app
 

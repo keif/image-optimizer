@@ -9,7 +9,7 @@ import SpritesheetResults from '@/components/SpritesheetResults';
 import ProgressIndicator from '@/components/ProgressIndicator';
 import { packSprites, optimizeSpritesheet } from '@/lib/api';
 import { PackingOptions, PackingResult, SpritesheetOptimizationOptions } from '@/lib/types';
-import { trackEvent } from '@/lib/umami';
+import { trackEvent } from '@/lib/analytics';
 
 // The web UI sends no packingMode, so the API packs with its default, 'smart'.
 const PACKING_MODE = 'smart';

@@ -109,6 +109,9 @@ jobs:
       - name: Check TypeScript types
         run: pnpm run type-check
 
+      - name: Run web tests
+        run: pnpm run test
+
   markdown-lint:
     name: Markdown Lint
     needs: changes
