@@ -126,10 +126,13 @@ export default function RootLayout({
           <SupportBanner />
         </div>
         {/* Umami (self-hosted). Rendered only in production builds with
-            NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set. */}
+            NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set.
+            Never give this tag id="umami": an element id becomes a window
+            global, and script.js skips installing window.umami (track,
+            getSession) when that global already exists. */}
         {UMAMI_ENABLED && (
           <Script
-            id="umami"
+            id="umami-tracker"
             src={`${UMAMI_HOST}/${UMAMI_SCRIPT_NAME}`}
             data-website-id={UMAMI_WEBSITE_ID}
             data-domains={UMAMI_DOMAINS}
