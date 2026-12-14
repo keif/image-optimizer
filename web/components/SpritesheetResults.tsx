@@ -83,7 +83,7 @@ export default function SpritesheetResults({ result }: SpritesheetResultsProps) 
             <div className="space-y-1">
               {result.resizedSprites.map((info, index) => (
                 <div key={index} className="text-xs text-blue-700 dark:text-blue-300">
-                  <span className="font-mono">{info.spriteName}</span>:{' '}
+                  <span className="rr-mask font-mono">{info.spriteName}</span>:{' '}
                   <span className="text-blue-600 dark:text-blue-400">
                     {info.originalWidth}×{info.originalHeight}
                   </span>
@@ -179,7 +179,7 @@ export default function SpritesheetResults({ result }: SpritesheetResultsProps) 
                   <img
                     src={`data:image/png;base64,${sheetBase64}`}
                     alt={`Spritesheet ${index + 1}`}
-                    className="max-w-full h-auto"
+                    className="rr-block max-w-full h-auto"
                     style={{ imageRendering: 'pixelated' }}
                   />
                 </div>
@@ -232,7 +232,7 @@ export default function SpritesheetResults({ result }: SpritesheetResultsProps) 
                 </div>
 
                 {/* Preview (truncated) */}
-                <pre className="text-xs bg-gray-100 dark:bg-gray-900 p-3 rounded-md overflow-x-auto max-h-32 overflow-y-auto">
+                <pre className="rr-mask text-xs bg-gray-100 dark:bg-gray-900 p-3 rounded-md overflow-x-auto max-h-32 overflow-y-auto">
                   {fileInfo.content.substring(0, 500)}
                   {fileInfo.content.length > 500 && '\n...'}
                 </pre>

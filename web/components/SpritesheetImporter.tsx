@@ -83,7 +83,7 @@ export default function SpritesheetImporter({ onFilesSelected }: SpritesheetImpo
           <FileImage className="w-12 h-12 mx-auto mb-3 text-gray-400" />
           {spritesheetFile ? (
             <div>
-              <p className="text-sm font-medium text-green-700 dark:text-green-300">
+              <p className="rr-mask text-sm font-medium text-green-700 dark:text-green-300">
                 {spritesheetFile.name}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -119,7 +119,7 @@ export default function SpritesheetImporter({ onFilesSelected }: SpritesheetImpo
           <FileCode className="w-12 h-12 mx-auto mb-3 text-gray-400" />
           {xmlFile ? (
             <div>
-              <p className="text-sm font-medium text-green-700 dark:text-green-300">
+              <p className="rr-mask text-sm font-medium text-green-700 dark:text-green-300">
                 {xmlFile.name}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">

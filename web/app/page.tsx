@@ -79,6 +79,8 @@ export default function Home() {
     const extension = options.format || selectedFile.name.split('.').pop() || 'jpg';
     const basename = selectedFile.name.replace(/\.[^/.]+$/, '');
     a.download = `${basename}-optimized.${extension}`;
+    // Keeps the file name in `download` out of heatmap recordings.
+    a.className = 'rr-block';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -132,11 +134,11 @@ export default function Home() {
                     src={previewUrl}
                     alt="Preview"
                     fill
-                    className="object-contain"
+                    className="rr-block object-contain"
                   />
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                  {selectedFile.name} ({(selectedFile.size / 1024).toFixed(2)} KB)
+                  <span className="rr-mask">{selectedFile.name}</span> ({(selectedFile.size / 1024).toFixed(2)} KB)
                 </p>
               </div>
 
@@ -148,7 +150,7 @@ export default function Home() {
                     <h4 className="font-medium text-red-900 dark:text-red-200">
                       Optimization Failed
                     </h4>
-                    <p className="text-sm text-red-700 dark:text-red-300 mt-1">
+                    <p className="rr-mask text-sm text-red-700 dark:text-red-300 mt-1">
                       {error}
                     </p>
                   </div>

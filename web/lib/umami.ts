@@ -7,6 +7,10 @@
  *
  * Privacy rules: event data never carries filenames, image contents, API keys
  * or anything personal. Counts and percentages are bucketed.
+ *
+ * Heatmaps come from Umami's recorder.js (rrweb). It masks every input itself
+ * and doesn't inline images. Mark anything else personal, such as file names,
+ * with the `rr-mask` class (text replaced) or `rr-block` (element dropped).
  */
 
 /** Base URL of the Umami instance, without a trailing slash. */
@@ -14,6 +18,9 @@ export const UMAMI_HOST = (process.env.NEXT_PUBLIC_UMAMI_HOST ?? '').replace(/\/
 export const UMAMI_WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? '';
 /** Tracker file name on the Umami host (optional NEXT_PUBLIC_UMAMI_SCRIPT_NAME, default script.js, Umami's own default). */
 export const UMAMI_SCRIPT_NAME = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_NAME?.trim() || 'script.js';
+
+/** Heatmap recorder served by the same Umami instance. */
+export const UMAMI_RECORDER_SRC = `${UMAMI_HOST}/recorder.js`;
 
 /** Only production hosts are counted; dev, staging and the standalone binary never are. */
 export const UMAMI_DOMAINS = 'sosquishy.io';

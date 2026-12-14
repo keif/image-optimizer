@@ -146,6 +146,12 @@ export default function PrivacyPage() {
                 spritesheet being packed. Events never include filenames, image contents, or personal information.
               </li>
               <li>
+                <strong>Heatmaps:</strong> Umami also records how the page is used (clicks, scrolling, mouse
+                movement, and the page layout) so we can see which parts of the site get attention. Everything
+                you type is masked, file names are hidden, and your images are never captured. Recording is
+                skipped when your browser sends Do Not Track.
+              </li>
+              <li>
                 <strong>Advertising:</strong> Google AdSense loads on every page to show ads. Google can set
                 cookies and collect information about your visit (such as your IP address and browser details)
                 to serve and measure ads and to prevent fraud. See Third-Party Services below.
@@ -196,7 +202,7 @@ export default function PrivacyPage() {
               <li>
                 <strong>Umami:</strong> Privacy-focused analytics that we host ourselves, so page view
                 data is not shared with a third party. It doesn&apos;t use cookies or store IP addresses, and it receives only page
-                views and the anonymous events described above.
+                views, the anonymous events, and the heatmap data described above.
               </li>
               <li>
                 <strong>Google AdSense:</strong> Shows ads on every page. Google and its partners can set

@@ -208,6 +208,7 @@ export default function BeforeAfterComparison({
                             <ReactCompareSliderImage
                               src={originalUrl}
                               alt="Original"
+                              className="rr-block"
                               style={{ objectFit: 'contain' }}
                             />
                             <div className="absolute top-4 left-4 bg-black/70 text-white px-3 py-1.5 rounded-lg text-sm font-medium">
@@ -220,6 +221,7 @@ export default function BeforeAfterComparison({
                             <ReactCompareSliderImage
                               src={optimizedUrl}
                               alt="Optimized"
+                              className="rr-block"
                               style={{ objectFit: 'contain' }}
                             />
                             <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-1.5 rounded-lg text-sm font-medium">
@@ -284,7 +286,7 @@ export default function BeforeAfterComparison({
                       <img
                         src={originalUrl}
                         alt="Original"
-                        className="w-full h-full object-contain"
+                        className="rr-block w-full h-full object-contain"
                       />
                     </TransformComponent>
                   </>
@@ -334,7 +336,7 @@ export default function BeforeAfterComparison({
                       <img
                         src={optimizedUrl}
                         alt="Optimized"
-                        className="w-full h-full object-contain"
+                        className="rr-block w-full h-full object-contain"
                       />
                     </TransformComponent>
                   </>
