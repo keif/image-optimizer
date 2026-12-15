@@ -316,9 +316,14 @@ func OptimizeImage(buffer []byte, options OptimizeOptions) (*OptimizeResult, err
 
 	optimizedSize := int64(len(optimizedBuffer))
 
+	resultMetadata, err := bimg.NewImage(optimizedBuffer).Metadata()
+	if err != nil {
+		return nil, fmt.Errorf("failed to read result image metadata: %w", err)
+	}
+
 	// Check if optimization actually made the file larger
-	// BUT: If format conversion was explicitly requested, always return the converted format
-	// (user may need it for compatibility even if larger)
+	// BUT: If a format conversion or a resize was explicitly requested, always return the
+	// processed image (the original would have the wrong format or dimensions)
 	alreadyOptimized := false
 	message := ""
 	resultBuffer := optimizedBuffer
@@ -327,19 +332,22 @@ func OptimizeImage(buffer []byte, options OptimizeOptions) (*OptimizeResult, err
 	originalFormat := getImageTypeFromString(originalMetadata.Type)
 	formatConversionRequested := options.Format != 0 && options.Format != originalFormat
 
-	if optimizedSize > originalSize && !formatConversionRequested {
-		// Optimization made the file larger and no format conversion was requested
+	// The output is rotated upright, so compare it with the original's upright size
+	// (EXIF orientations 5-8 swap width and height)
+	uprightSize := originalMetadata.Size
+	if originalMetadata.Orientation >= 5 {
+		uprightSize.Width, uprightSize.Height = uprightSize.Height, uprightSize.Width
+	}
+	resized := (options.Width > 0 || options.Height > 0) && resultMetadata.Size != uprightSize
+
+	if optimizedSize > originalSize && !formatConversionRequested && !resized {
+		// Optimization made the file larger without changing its format or dimensions
 		// Return original instead to preserve quality
 		alreadyOptimized = true
 		message = "This image is already well-optimized. Returning original file to avoid quality loss."
 		resultBuffer = buffer
 		resultSize = originalSize
-	}
-
-	// Get result image metadata (either optimized or original)
-	resultMetadata, err := bimg.NewImage(resultBuffer).Metadata()
-	if err != nil {
-		return nil, fmt.Errorf("failed to read result image metadata: %w", err)
+		resultMetadata = originalMetadata
 	}
 
 	// Calculate savings based on what would have happened
