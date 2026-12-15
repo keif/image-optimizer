@@ -1,7 +1,12 @@
 package services
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	"image/color"
+	"image/jpeg"
+	"image/png"
 	"os"
 	"strings"
 	"testing"
@@ -413,5 +418,124 @@ func TestOptimizeImage_AVIFOptimization(t *testing.T) {
 	}
 	if result.Format != "avif" {
 		t.Errorf("Expected format avif, got %s", result.Format)
+	}
+}
+
+// makeCheckerboard returns a two-color 384x192 image. As a PNG it compresses so
+// well that resizing, which blends the edges, always produces a larger file.
+func makeCheckerboard() image.Image {
+	img := image.NewPaletted(image.Rect(0, 0, 384, 192), color.Palette{color.Black, color.White})
+	for y := 0; y < 192; y++ {
+		for x := 0; x < 384; x++ {
+			img.SetColorIndex(x, y, uint8((x/7+y/7)%2))
+		}
+	}
+	return img
+}
+
+func TestOptimizeImage_ResizeKeptWhenLarger(t *testing.T) {
+	var original bytes.Buffer
+	if err := png.Encode(&original, makeCheckerboard()); err != nil {
+		t.Fatalf("failed to encode PNG: %v", err)
+	}
+
+	tests := []struct {
+		name    string
+		options OptimizeOptions
+	}{
+		{"width only", OptimizeOptions{Width: 200}},
+		{"height only", OptimizeOptions{Height: 100}},
+		{"width and height", OptimizeOptions{Width: 200, Height: 100}},
+		{"explicit same format", OptimizeOptions{Width: 200, Format: bimg.PNG}},
+		{"lossless", OptimizeOptions{Width: 200, LosslessMode: true}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := OptimizeImage(original.Bytes(), tt.options)
+			if err != nil {
+				t.Fatalf("OptimizeImage failed: %v", err)
+			}
+			size, err := bimg.NewImage(result.OptimizedImage).Size()
+			if err != nil {
+				t.Fatalf("failed to read result size: %v", err)
+			}
+			if size.Width != 200 || size.Height != 100 {
+				t.Errorf("image is %dx%d, want 200x100", size.Width, size.Height)
+			}
+			if result.Width != size.Width || result.Height != size.Height {
+				t.Errorf("reported %dx%d, but image is %dx%d", result.Width, result.Height, size.Width, size.Height)
+			}
+			if result.AlreadyOptimized || result.Message != "" {
+				t.Errorf("AlreadyOptimized = %v, Message = %q, want false and empty", result.AlreadyOptimized, result.Message)
+			}
+			if result.OptimizedSize <= result.OriginalSize {
+				t.Errorf("result did not grow (%d -> %d bytes), so this case tests nothing", result.OriginalSize, result.OptimizedSize)
+			}
+		})
+	}
+}
+
+func TestOptimizeImage_OriginalKeptWhenLargerAtSameSize(t *testing.T) {
+	// Re-encoding a low-quality JPEG at quality 100 always makes it larger
+	var original bytes.Buffer
+	if err := jpeg.Encode(&original, makeCheckerboard(), &jpeg.Options{Quality: 10}); err != nil {
+		t.Fatalf("failed to encode JPEG: %v", err)
+	}
+
+	tests := []struct {
+		name    string
+		options OptimizeOptions
+	}{
+		{"no resize", OptimizeOptions{Quality: 100}},
+		{"width matches original", OptimizeOptions{Quality: 100, Width: 384}},
+		{"both match original", OptimizeOptions{Quality: 100, Width: 384, Height: 192}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := OptimizeImage(original.Bytes(), tt.options)
+			if err != nil {
+				t.Fatalf("OptimizeImage failed: %v", err)
+			}
+			if !result.AlreadyOptimized || !bytes.Equal(result.OptimizedImage, original.Bytes()) {
+				t.Errorf("AlreadyOptimized = %v with %d bytes, want the %d-byte original back", result.AlreadyOptimized, len(result.OptimizedImage), original.Len())
+			}
+		})
+	}
+}
+
+func TestOptimizeImage_ResizeCheckUsesUprightSize(t *testing.T) {
+	var plain bytes.Buffer
+	if err := jpeg.Encode(&plain, makeCheckerboard(), &jpeg.Options{Quality: 10}); err != nil {
+		t.Fatalf("failed to encode JPEG: %v", err)
+	}
+
+	// Insert an EXIF segment with orientation 6 after the SOI marker, so the
+	// stored 384x192 image displays as 192x384
+	exif := []byte("\xff\xe1\x00\x22Exif\x00\x00MM\x00\x2a\x00\x00\x00\x08" +
+		"\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00\x00\x00\x00\x00")
+	original := append(append([]byte("\xff\xd8"), exif...), plain.Bytes()[2:]...)
+
+	tests := []struct {
+		name         string
+		options      OptimizeOptions
+		wantOriginal bool
+	}{
+		{"upright width requested", OptimizeOptions{Quality: 100, Width: 192}, true},
+		{"stored size requested", OptimizeOptions{Quality: 100, Width: 384, Height: 192}, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := OptimizeImage(original, tt.options)
+			if err != nil {
+				t.Fatalf("OptimizeImage failed: %v", err)
+			}
+			if result.AlreadyOptimized != tt.wantOriginal {
+				t.Errorf("AlreadyOptimized = %v, want %v (%dx%d, %d -> %d bytes)", result.AlreadyOptimized, tt.wantOriginal,
+					result.Width, result.Height, result.OriginalSize, result.OptimizedSize)
+			}
+		})
 	}
 }
