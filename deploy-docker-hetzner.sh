@@ -66,7 +66,7 @@ if ! command -v docker &> /dev/null; then
     rm get-docker.sh
 fi
 
-# Build secrets need Compose v2 (the `docker compose` plugin); v1 rejects them.
+# Build secrets need Compose v2 (the docker compose plugin); v1 rejects them.
 if ! docker compose version &> /dev/null; then
     echo "Compose v2 not found. Installing docker-compose-plugin..."
     apt-get update
