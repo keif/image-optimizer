@@ -5,6 +5,11 @@ echo "🔨 Building images for development..."
 
 # Build API with dev Dockerfile
 echo "  → Building API..."
+if [ -z "${ANALYTICS_READ_TOKEN:-}" ]; then
+  echo "ANALYTICS_READ_TOKEN is not set (read-only token for FullyBakedLabs/analytics)" >&2
+  exit 1
+fi
+
 docker build -t squish-api:latest ./api -f ./api/Dockerfile.dev
 
 # Build web

@@ -126,10 +126,13 @@ export default function RootLayout({
           <SupportBanner />
         </div>
         {/* Analytics (Umami, self-hosted, via @fullybakedlabs/analytics). Rendered only in
-            production builds with NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set. */}
+            production builds with NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set.
+            Never give this tag id="umami": an element id becomes a window
+            global, and script.js skips installing window.umami (track,
+            getSession) when that global already exists. */}
         {analyticsScript && (
           <Script
-            id="umami"
+            id="umami-tracker"
             src={analyticsScript.src}
             data-website-id={analyticsScript.attrs["data-website-id"] as string}
             data-domains={analyticsScript.attrs["data-domains"] as string}
