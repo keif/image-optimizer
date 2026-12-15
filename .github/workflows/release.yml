@@ -93,6 +93,10 @@ jobs:
         env:
           GOOS: ${{ matrix.platform }}
           GOARCH: ${{ matrix.arch }}
+          # build-standalone.sh runs pnpm install, which fetches the private analytics package
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.ANALYTICS_READ_TOKEN }}@github.com/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/
         run: |
           chmod +x scripts/build-standalone.sh
           VERSION=${{ steps.version.outputs.version }}

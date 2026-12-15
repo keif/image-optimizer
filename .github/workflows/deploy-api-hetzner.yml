@@ -66,6 +66,8 @@ jobs:
           GIT_COMMIT="${{ steps.version.outputs.GIT_COMMIT }}"
           BUILD_TIME="${{ steps.version.outputs.BUILD_TIME }}"
           GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+          # Read by the compose build secret (analytics_token) for the web image
+          export ANALYTICS_READ_TOKEN="${{ secrets.ANALYTICS_READ_TOKEN }}"
           REPO_URL="https://x-access-token:\${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
 
           echo "🚀 Starting deployment..."

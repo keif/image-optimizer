@@ -65,6 +65,8 @@ services:
         # Umami analytics (self-hosted). Public values: both appear in the page HTML.
         NEXT_PUBLIC_UMAMI_HOST: "https://analytics.fullybakedlabs.com"
         NEXT_PUBLIC_UMAMI_WEBSITE_ID: "76f15bc1-ace5-46f4-9aaa-455478d33e34"
+      secrets:
+        - analytics_token
     image: squish-web:${APP_VERSION:-latest}
     container_name: squish-web
     restart: unless-stopped
@@ -101,6 +103,10 @@ services:
         reservations:
           cpus: '0.25'
           memory: 256M
+
+secrets:
+  analytics_token:
+    environment: ANALYTICS_READ_TOKEN
 
 volumes:
   api-data:

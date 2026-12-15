@@ -10,7 +10,8 @@ docker build -t squish-api:latest ./api -f ./api/Dockerfile.dev
 # Build web
 echo "  → Building web..."
 docker build -t squish-web:latest ./web -f ./web/Dockerfile \
-  --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080
+  --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 \
+  --secret id=analytics_token,env=ANALYTICS_READ_TOKEN
 
 echo "✅ Builds complete"
 echo ""

@@ -67,6 +67,8 @@ docker-compose up --build      # API + web
 # docker-compose up -d        # run in background
 ```
 
+The web image installs the private `@fullybakedlabs/analytics` package over HTTPS, so export a read-only token first: `export ANALYTICS_READ_TOKEN=<fine-grained PAT with Contents:read on FullyBakedLabs/analytics>`. It reaches the build as the `analytics_token` build secret and is not stored in the image. For a plain `docker build` use `--secret id=analytics_token,env=ANALYTICS_READ_TOKEN`.
+
 Swagger: `http://localhost:8080/swagger/index.html` · Web UI: `http://localhost:3000`. Authentication is disabled in the compose file for easier testing; flip `API_KEY_AUTH_ENABLED=true` when needed.
 
 ### Tilt (Live Dev)
@@ -137,7 +139,7 @@ The web app (`web/`) reads these at build time. `NEXT_PUBLIC_*` values are inlin
 - `NEXT_PUBLIC_UMAMI_WEBSITE_ID` – Umami website ID
 - `NEXT_PUBLIC_UMAMI_SCRIPT_NAME` – optional tracker file name on the Umami host (default `script.js`)
 
-Analytics goes through the shared `@fullybakedlabs/analytics` package (config in `web/lib/analytics.ts`). It loads only in production builds with both Umami values set, and only counts visits on `sosquishy.io`. Production sets them in `docker-compose.prod.yml`; local dev and forks leave them unset and send nothing (see `web/.env.local.example`).
+Analytics goes through the shared `@fullybakedlabs/analytics` package (config in `web/lib/analytics.ts`). It loads only in production builds with both Umami values set, and only counts visits on `sosquishy.io`. Production sets them in `docker-compose.prod.yml`; local dev and forks leave them unset and send nothing (see `web/.env.local.example`). Outside Docker, `pnpm install` in `web/` needs git access to that private repo; in CI it uses the `ANALYTICS_READ_TOKEN` repo secret.
 
 ## Security
 

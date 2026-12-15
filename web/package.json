@@ -15,7 +15,7 @@
     "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
-    "@fullybakedlabs/analytics": "github:FullyBakedLabs/analytics",
+    "@fullybakedlabs/analytics": "git+https://github.com/FullyBakedLabs/analytics.git",
     "lucide-react": "^1.88.0",
     "next": "^16.5.0",
     "react": "^19.3.1",
