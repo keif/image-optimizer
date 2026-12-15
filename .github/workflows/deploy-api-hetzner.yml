@@ -19,6 +19,13 @@ on:
       - '!**/*.md'
   workflow_dispatch:  # Allow manual trigger
 
+# One deploy at a time: overlapping runs recreate the same containers and take
+# the site down. Never cancel a running deploy, since that can leave it stopped.
+# GitHub keeps only the newest waiting run, which deploys the latest main anyway.
+concurrency:
+  group: deploy-hetzner
+  cancel-in-progress: false
+
 env:
   DEPLOY_PATH: /opt/image-optimizer-docker
   DOCKER_COMPOSE_FILE: docker-compose.prod.yml
