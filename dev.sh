@@ -16,14 +16,14 @@ docker build -t squish-web:latest ./web -f ./web/Dockerfile \
 echo "✅ Builds complete"
 echo ""
 echo "🚀 Starting services with docker-compose..."
-docker-compose up -d
+docker compose up -d
 
 echo ""
 echo "⏳ Waiting for services to be healthy..."
 sleep 3
 
 # Check status
-docker-compose ps
+docker compose ps
 
 echo ""
 echo "✅ Development environment ready!"
@@ -34,7 +34,7 @@ echo "     • Web Interface: http://localhost:3000"
 echo "     • Swagger Docs:  http://localhost:8080/swagger/index.html"
 echo ""
 echo "  📝 Useful commands:"
-echo "     • View logs:     docker-compose logs -f"
-echo "     • Stop services: docker-compose down"
+echo "     • View logs:     docker compose logs -f"
+echo "     • Stop services: docker compose down"
 echo "     • Restart:       ./dev.sh"
 echo ""
