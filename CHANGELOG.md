@@ -7,13 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-15
+
 ### Changed
 
 - The API Docker image builds and runs on Alpine 3.25 (libvips 8.19), up from 3.24.
+- The hosted web app uses self-hosted Umami analytics instead of GoatCounter. Builds without the `NEXT_PUBLIC_UMAMI_*` variables, including the standalone downloads, no longer load an analytics script.
 
 ### Fixed
 
 - Resizing without changing the format returned the original image at its original dimensions whenever the resized file was larger. The resized image is now returned.
+- Sprite sheet data files downloaded from the web app had a doubled dot in their names (`spritesheet..json`).
 
 ### Security
 
@@ -149,7 +153,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MaxRects bin packing algorithm
 - Multiple output format support (JSON, CSS, CSV, XML, Sparrow, Unity, Godot)
 
-[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/keif/image-optimizer/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/keif/image-optimizer/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/keif/image-optimizer/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/keif/image-optimizer/compare/v0.1.2-beta.4...v0.2.0
