@@ -11,6 +11,13 @@ SERVER="${HETZNER_SERVER:-root@sosquishy-server}"
 DEPLOY_PATH="/opt/image-optimizer-docker"
 COMPOSE_FILE="docker-compose.prod.yml"
 
+# The web image installs a private package; the read-only token reaches the
+# build as a compose build secret. Fail now, before touching the server.
+if [ -z "${ANALYTICS_READ_TOKEN:-}" ]; then
+  echo "ANALYTICS_READ_TOKEN is not set (fine-grained PAT with Contents:read on FullyBakedLabs/analytics)" >&2
+  exit 1
+fi
+
 # Colors for output
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
@@ -41,6 +48,9 @@ set -e
 
 cd ${DEPLOY_PATH}
 
+# Read by the compose build secret (analytics_token). Sent over stdin, not argv.
+export ANALYTICS_READ_TOKEN="${ANALYTICS_READ_TOKEN}"
+
 # Export version info for docker-compose
 export APP_VERSION="${VERSION}"
 export GIT_COMMIT="${COMMIT}"
@@ -56,12 +66,25 @@ if ! command -v docker &> /dev/null; then
     rm get-docker.sh
 fi
 
-# Check if docker-compose is installed
-if ! command -v docker-compose &> /dev/null; then
-    echo "docker-compose not found. Installing..."
+# Build secrets need Compose v2 (the docker compose plugin); v1 rejects them.
+if ! docker compose version &> /dev/null; then
+    echo "Compose v2 not found. Installing docker-compose-plugin..."
+    if ! grep -rqs download.docker.com /etc/apt/sources.list /etc/apt/sources.list.d; then
+        # Distro docker.io hosts do not ship the compose plugin; add Docker's apt repo first.
+        echo "Adding Docker apt repository..."
+        apt-get update
+        apt-get install -y ca-certificates curl
+        install -m 0755 -d /etc/apt/keyrings
+        DOCKER_DISTRO=\$(. /etc/os-release && echo "\$ID")
+        DOCKER_CODENAME=\$(. /etc/os-release && echo "\$VERSION_CODENAME")
+        curl -fsSL "https://download.docker.com/linux/\${DOCKER_DISTRO}/gpg" -o /etc/apt/keyrings/docker.asc
+        chmod a+r /etc/apt/keyrings/docker.asc
+        echo "deb [arch=\$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/\${DOCKER_DISTRO} \${DOCKER_CODENAME} stable" > /etc/apt/sources.list.d/docker.list
+    fi
     apt-get update
-    apt-get install -y docker-compose
+    apt-get install -y docker-compose-plugin
 fi
+docker compose version
 
 # Create data directory if it doesn't exist
 if [ ! -d "${DEPLOY_PATH}/data" ]; then
@@ -103,17 +126,18 @@ if [ -f "Caddyfile.prod" ]; then
     echo "✓ Caddyfile updated and reloaded"
 fi
 
-# Stop old containers first (prevents recreation issues)
-echo "Stopping old containers..."
-docker-compose -f ${COMPOSE_FILE} down || true
-
-# Build the Docker images (no cache to ensure latest code)
+# Build first so a failed build leaves production running
+# (no cache to ensure latest code)
 echo "Building Docker images..."
-docker-compose -f ${COMPOSE_FILE} build --no-cache
+docker compose -f ${COMPOSE_FILE} build --no-cache
+
+# Stop old containers (prevents recreation issues)
+echo "Stopping old containers..."
+docker compose -f ${COMPOSE_FILE} down || true
 
 # Start new containers
 echo "Starting new containers..."
-docker-compose -f ${COMPOSE_FILE} up -d
+docker compose -f ${COMPOSE_FILE} up -d
 
 # Wait for services to be healthy
 echo "Waiting for services to start..."
@@ -121,7 +145,7 @@ sleep 10
 
 # Check container status
 echo "Container status:"
-docker-compose -f ${COMPOSE_FILE} ps
+docker compose -f ${COMPOSE_FILE} ps
 
 # Verify API health
 echo "Testing API health endpoint..."
@@ -218,9 +242,9 @@ echo "  Swagger:  https://api.sosquishy.io/swagger/index.html"
 echo ""
 echo -e "${BLUE}Useful commands:${NC}"
 echo "  SSH to server:        ssh ${SERVER}"
-echo "  View all logs:        ssh ${SERVER} 'cd ${DEPLOY_PATH} && docker-compose -f ${COMPOSE_FILE} logs -f'"
+echo "  View all logs:        ssh ${SERVER} 'cd ${DEPLOY_PATH} && docker compose -f ${COMPOSE_FILE} logs -f'"
 echo "  View API logs:        ssh ${SERVER} 'docker logs -f squish-api'"
 echo "  View Web logs:        ssh ${SERVER} 'docker logs -f squish-web'"
-echo "  Restart services:     ssh ${SERVER} 'cd ${DEPLOY_PATH} && docker-compose -f ${COMPOSE_FILE} restart'"
-echo "  Check status:         ssh ${SERVER} 'cd ${DEPLOY_PATH} && docker-compose -f ${COMPOSE_FILE} ps'"
+echo "  Restart services:     ssh ${SERVER} 'cd ${DEPLOY_PATH} && docker compose -f ${COMPOSE_FILE} restart'"
+echo "  Check status:         ssh ${SERVER} 'cd ${DEPLOY_PATH} && docker compose -f ${COMPOSE_FILE} ps'"
 echo ""

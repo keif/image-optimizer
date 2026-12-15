@@ -230,7 +230,7 @@ RATE_LIMIT_WINDOW=1m
 ### Privacy-First Architecture
 
 - In-memory processing with no disk persistence
-- No cookies of our own; anonymous page views and events via self-hosted Umami (no IPs stored)
+- No cookies of our own; anonymous page views and events via self-hosted Umami through the shared `@fullybakedlabs/analytics` package (no IPs stored)
 - No optimization history—fully stateless
 - GDPR-friendly by design
 - Open source for transparency and audits

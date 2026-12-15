@@ -5,24 +5,30 @@ echo "🔨 Building images for development..."
 
 # Build API with dev Dockerfile
 echo "  → Building API..."
+if [ -z "${ANALYTICS_READ_TOKEN:-}" ]; then
+  echo "ANALYTICS_READ_TOKEN is not set (read-only token for FullyBakedLabs/analytics)" >&2
+  exit 1
+fi
+
 docker build -t squish-api:latest ./api -f ./api/Dockerfile.dev
 
 # Build web
 echo "  → Building web..."
 docker build -t squish-web:latest ./web -f ./web/Dockerfile \
-  --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080
+  --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 \
+  --secret id=analytics_token,env=ANALYTICS_READ_TOKEN
 
 echo "✅ Builds complete"
 echo ""
 echo "🚀 Starting services with docker-compose..."
-docker-compose up -d
+docker compose up -d
 
 echo ""
 echo "⏳ Waiting for services to be healthy..."
 sleep 3
 
 # Check status
-docker-compose ps
+docker compose ps
 
 echo ""
 echo "✅ Development environment ready!"
@@ -33,7 +39,7 @@ echo "     • Web Interface: http://localhost:3000"
 echo "     • Swagger Docs:  http://localhost:8080/swagger/index.html"
 echo ""
 echo "  📝 Useful commands:"
-echo "     • View logs:     docker-compose logs -f"
-echo "     • Stop services: docker-compose down"
+echo "     • View logs:     docker compose logs -f"
+echo "     • Stop services: docker compose down"
 echo "     • Restart:       ./dev.sh"
 echo ""

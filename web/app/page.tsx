@@ -8,7 +8,7 @@ import ResultsDisplay from '@/components/ResultsDisplay';
 import { AdSlot } from '@/components/AdSlot';
 import { apiClient } from '@/lib/api';
 import { ADSENSE_SLOTS } from '@/lib/adsense';
-import { trackEvent, countBucket, savingsBucket, formatLabel } from '@/lib/umami';
+import { trackEvent, countBucket, savingsBucket, formatLabel } from '@/lib/analytics';
 import { OptimizationOptions, OptimizationResult } from '@/lib/types';
 import { Loader2, AlertCircle } from 'lucide-react';
 

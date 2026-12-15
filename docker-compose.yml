@@ -38,6 +38,8 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8080
+      secrets:
+        - analytics_token
     image: squish-web
     ports:
       - "3000:3000"
@@ -49,6 +51,10 @@ services:
     networks:
       - app-network
     restart: unless-stopped
+
+secrets:
+  analytics_token:
+    environment: ANALYTICS_READ_TOKEN
 
 volumes:
   api-data:

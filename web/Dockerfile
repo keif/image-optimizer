@@ -1,13 +1,16 @@
+# syntax=docker/dockerfile:1
 # Dependencies stage
 FROM node:26-alpine AS deps
 
-RUN apk add --no-cache libc6-compat
+# git: the @fullybakedlabs/analytics dependency is installed from a private GitHub repo
+RUN apk add --no-cache libc6-compat git
 RUN npm install -g pnpm
 WORKDIR /app
 
 # Copy package files
 COPY package.json pnpm-lock.yaml* ./
-RUN if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
+# The read-only token comes from a build secret, so it never reaches an image layer
+RUN --mount=type=secret,id=analytics_token sh -c 'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.https://x-access-token:$(cat /run/secrets/analytics_token)@github.com/.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/" pnpm install --frozen-lockfile'
 
 # Builder stage
 FROM node:26-alpine AS builder

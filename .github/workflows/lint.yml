@@ -89,6 +89,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # the install authenticates with ANALYTICS_READ_TOKEN instead
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
@@ -101,6 +103,10 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
 
       - name: Install dependencies
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.ANALYTICS_READ_TOKEN }}@github.com/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/
         run: pnpm install --frozen-lockfile
 
       - name: Run ESLint
@@ -108,6 +114,9 @@ jobs:
 
       - name: Check TypeScript types
         run: pnpm run type-check
+
+      - name: Run web tests
+        run: pnpm run test
 
   markdown-lint:
     name: Markdown Lint

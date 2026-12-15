@@ -41,6 +41,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0  # Full history for git describe
+          persist-credentials: false  # the install authenticates with ANALYTICS_READ_TOKEN instead
 
       - name: Set up Go
         uses: actions/setup-go@v7
@@ -93,6 +94,10 @@ jobs:
         env:
           GOOS: ${{ matrix.platform }}
           GOARCH: ${{ matrix.arch }}
+          # build-standalone.sh runs pnpm install, which fetches the private analytics package
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.ANALYTICS_READ_TOKEN }}@github.com/.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/
         run: |
           chmod +x scripts/build-standalone.sh
           VERSION=${{ steps.version.outputs.version }}
