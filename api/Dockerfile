@@ -1,7 +1,7 @@
 # Build stage
 # Keep the builder and runtime on the same Alpine release so the cgo binary
 # links against the same libvips it was compiled with.
-FROM golang:1.27-alpine3.24 AS builder
+FROM golang:1.27-alpine3.25 AS builder
 
 # Build arguments for version information
 ARG APP_VERSION=dev
@@ -64,7 +64,7 @@ RUN CGO_ENABLED=1 GOOS=linux go build \
     -o main .
 
 # Runtime stage
-FROM alpine:3.24
+FROM alpine:3.25
 
 # Install runtime dependencies
 RUN apk add --no-cache \

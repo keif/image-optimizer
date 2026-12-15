@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The API Docker image builds and runs on Alpine 3.25 (libvips 8.19), up from 3.24.
+
+### Security
+
+- Update `klauspost/compress` to 1.20.2 and `go-openapi/swag/yamlutils` to 0.27.1, each fixing a high-severity advisory.
+
 ## [0.2.2] - 2026-12-13
 
 ### Fixed
