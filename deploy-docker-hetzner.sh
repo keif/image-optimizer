@@ -69,6 +69,18 @@ fi
 # Build secrets need Compose v2 (the docker compose plugin); v1 rejects them.
 if ! docker compose version &> /dev/null; then
     echo "Compose v2 not found. Installing docker-compose-plugin..."
+    if ! grep -rqs download.docker.com /etc/apt/sources.list /etc/apt/sources.list.d; then
+        # Distro docker.io hosts do not ship the compose plugin; add Docker's apt repo first.
+        echo "Adding Docker apt repository..."
+        apt-get update
+        apt-get install -y ca-certificates curl
+        install -m 0755 -d /etc/apt/keyrings
+        DOCKER_DISTRO=\$(. /etc/os-release && echo "\$ID")
+        DOCKER_CODENAME=\$(. /etc/os-release && echo "\$VERSION_CODENAME")
+        curl -fsSL "https://download.docker.com/linux/\${DOCKER_DISTRO}/gpg" -o /etc/apt/keyrings/docker.asc
+        chmod a+r /etc/apt/keyrings/docker.asc
+        echo "deb [arch=\$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/\${DOCKER_DISTRO} \${DOCKER_CODENAME} stable" > /etc/apt/sources.list.d/docker.list
+    fi
     apt-get update
     apt-get install -y docker-compose-plugin
 fi
