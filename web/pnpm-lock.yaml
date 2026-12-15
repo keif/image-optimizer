@@ -13,7 +13,7 @@ importers:
   .:
     dependencies:
       '@fullybakedlabs/analytics':
-        specifier: git+https://github.com/FullyBakedLabs/analytics.git
+        specifier: git+https://github.com/FullyBakedLabs/analytics.git#v0.1.0
         version: git+https://github.com/FullyBakedLabs/analytics.git#075d8e3da6c73fa2b93d6ae57ae8086088b56063
       lucide-react:
         specifier: ^1.88.0
