@@ -1,9 +1,15 @@
 import { Download, FileText, Image as ImageIcon, Layers } from 'lucide-react';
 import { PackingResult, OutputFileInfo } from '@/lib/types';
+import { trackEvent } from '@/lib/analytics';
 
 interface SpritesheetResultsProps {
   result: PackingResult;
 }
+
+type DownloadKind = 'sheet' | 'all_sheets' | 'format' | 'all_formats';
+
+/** One event per click, so the "all" buttons count once however many files they save. */
+const trackDownload = (kind: DownloadKind) => trackEvent('spritesheet_downloaded', { kind });
 
 export default function SpritesheetResults({ result }: SpritesheetResultsProps) {
   const downloadSheet = (sheetIndex: number) => {
@@ -20,6 +26,7 @@ export default function SpritesheetResults({ result }: SpritesheetResultsProps) 
   };
 
   const downloadAllSheets = () => {
+    trackDownload('all_sheets');
     result.sheets.forEach((_, index) => {
       setTimeout(() => downloadSheet(index), index * 100);
     });
@@ -38,6 +45,7 @@ export default function SpritesheetResults({ result }: SpritesheetResultsProps) 
   };
 
   const downloadAllFormats = () => {
+    trackDownload('all_formats');
     Object.entries(result.outputFiles).forEach(([format, fileInfo], index) => {
       if (fileInfo && fileInfo.content) {
         setTimeout(() => downloadFormat(format, fileInfo), index * 100);
@@ -166,7 +174,10 @@ export default function SpritesheetResults({ result }: SpritesheetResultsProps) 
                     </p>
                   </div>
                   <button
-                    onClick={() => downloadSheet(index)}
+                    onClick={() => {
+                      trackDownload('sheet');
+                      downloadSheet(index);
+                    }}
                     className="bg-purple-500 text-white px-3 py-1.5 rounded-md hover:bg-purple-600 flex items-center gap-1 text-sm"
                   >
                     <Download className="w-4 h-4" />
@@ -223,7 +234,10 @@ export default function SpritesheetResults({ result }: SpritesheetResultsProps) 
                     </p>
                   </div>
                   <button
-                    onClick={() => downloadFormat(format, fileInfo)}
+                    onClick={() => {
+                      trackDownload('format');
+                      downloadFormat(format, fileInfo);
+                    }}
                     className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 flex items-center gap-1 text-sm"
                   >
                     <Download className="w-4 h-4" />
