@@ -67,7 +67,7 @@ docker-compose up --build      # API + web
 # docker-compose up -d        # run in background
 ```
 
-The web image installs the private `@fullybakedlabs/analytics` package over HTTPS, so export a read-only token first: `export ANALYTICS_READ_TOKEN=<fine-grained PAT with Contents:read on FullyBakedLabs/analytics>`. It reaches the build as the `analytics_token` build secret and is not stored in the image. For a plain `docker build` use `--secret id=analytics_token,env=ANALYTICS_READ_TOKEN`.
+The web image installs the private `@fullybakedlabs/analytics` package over HTTPS, so export a read-only token first: `export ANALYTICS_READ_TOKEN=<fine-grained PAT with Contents:read on FullyBakedLabs/analytics>`. It reaches the build as the `analytics_token` build secret and is not stored in the image. For a plain `docker build` use `--secret id=analytics_token,env=ANALYTICS_READ_TOKEN`. Build secrets need Compose v2 (`docker compose`); `deploy-docker-hetzner.sh` and the Hetzner workflow install the plugin if missing, and the script requires `ANALYTICS_READ_TOKEN` in your shell.
 
 Swagger: `http://localhost:8080/swagger/index.html` · Web UI: `http://localhost:3000`. Authentication is disabled in the compose file for easier testing; flip `API_KEY_AUTH_ENABLED=true` when needed.
 

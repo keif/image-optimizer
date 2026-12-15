@@ -150,22 +150,29 @@ jobs:
             echo "✓ Caddyfile updated and Caddy reload triggered"
           fi
 
-          # Build and deploy with docker-compose
+          # Build secrets need Compose v2 (the `docker compose` plugin); v1 rejects them.
+          if ! docker compose version > /dev/null 2>&1; then
+            echo "Compose v2 not found. Installing docker-compose-plugin..."
+            apt-get update
+            apt-get install -y docker-compose-plugin
+          fi
+
+          # Build and deploy with docker compose
           echo "Building Docker images..."
-          docker-compose -f $DOCKER_COMPOSE_FILE build --no-cache
+          docker compose -f $DOCKER_COMPOSE_FILE build --no-cache
 
           echo "Stopping old containers..."
-          docker-compose -f $DOCKER_COMPOSE_FILE down || true
+          docker compose -f $DOCKER_COMPOSE_FILE down || true
 
           echo "Deploying containers..."
-          docker-compose -f $DOCKER_COMPOSE_FILE up -d
+          docker compose -f $DOCKER_COMPOSE_FILE up -d
 
           # Wait for health checks (containers have 40s start_period)
           echo "Waiting for services to be healthy..."
           sleep 50
 
           # Check container status
-          docker-compose -f $DOCKER_COMPOSE_FILE ps
+          docker compose -f $DOCKER_COMPOSE_FILE ps
 
           # Verify API is healthy
           if ! docker ps | grep -q "squish-api.*healthy"; then
