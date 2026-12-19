@@ -4,7 +4,7 @@ import { Shield, Lock, Trash2, Clock, AlertCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: "Privacy Policy - Squish",
-  description: "Learn how Squish protects your privacy - no storage, images processed in memory only, and what analytics and ads load on the site",
+  description: "How Squish handles your images and data: images are deleted once your request finishes, plus what our logs, analytics and ads collect",
 };
 
 export default function PrivacyPage() {
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="text-lg text-gray-600 dark:text-gray-400">
-          Your privacy is our top priority. Learn how we handle your images and data.
+          How we handle your images and data.
         </p>
       </div>
 
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
                 No Storage
               </h3>
               <p className="text-sm text-green-700 dark:text-green-300 mt-1">
-                Images are processed in memory and never saved to disk
+                We never keep your images after your request finishes
               </p>
             </div>
           </div>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
                 Auto-Deletion
               </h3>
               <p className="text-sm text-green-700 dark:text-green-300 mt-1">
-                All data automatically deleted after processing completes
+                Your upload and the result are removed from our server when the request ends
               </p>
             </div>
           </div>
@@ -61,10 +61,10 @@ export default function PrivacyPage() {
             <Shield className="w-5 h-5 text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
             <div>
               <h3 className="font-medium text-green-900 dark:text-green-200">
-                Privacy-First Analytics
+                Cookie-Free Analytics
               </h3>
               <p className="text-sm text-green-700 dark:text-green-300 mt-1">
-                Aggregated metrics only - no personal data or IP tracking
+                We host our own analytics, which sets no cookies and stores no IP addresses
               </p>
             </div>
           </div>
@@ -93,8 +93,7 @@ export default function PrivacyPage() {
           </h2>
           <div className="space-y-4 text-gray-700 dark:text-gray-300">
             <p>
-              Squish is designed with privacy as a core principle. Here&apos;s exactly what
-              happens when you use our service:
+              Here&apos;s what happens when you use our service:
             </p>
             <ol className="list-decimal list-inside space-y-2 ml-4">
               <li>
@@ -102,23 +101,24 @@ export default function PrivacyPage() {
                 HTTPS connection.
               </li>
               <li>
-                <strong>Processing:</strong> The image is loaded into memory and processed using
-                libvips, a high-performance image processing library.
+                <strong>Processing:</strong> The image is processed using libvips, an image processing
+                library. Uploads over 16 MB in total may be held in a temporary file while your request
+                runs.
               </li>
               <li>
                 <strong>Optimization:</strong> Compression, format conversion, and resizing happen
-                entirely in memory.
+                in memory.
               </li>
               <li>
                 <strong>Delivery:</strong> The optimized image is sent back to your browser.
               </li>
               <li>
-                <strong>Deletion:</strong> Immediately after delivery, all image data is purged from
-                memory.
+                <strong>Deletion:</strong> When the request ends, the image is discarded and any
+                temporary file is removed.
               </li>
             </ol>
             <p className="font-medium">
-              At no point is your image written to disk or stored in any persistent storage.
+              We don&apos;t keep a copy of your image after the request ends.
             </p>
           </div>
         </div>
@@ -129,7 +129,7 @@ export default function PrivacyPage() {
           </h2>
           <div className="space-y-4 text-gray-700 dark:text-gray-300">
             <p>
-              We collect minimal aggregated data necessary for service operation and improvement:
+              We collect the following to run and improve the service:
             </p>
             <ul className="list-disc list-inside space-y-2 ml-4">
               <li>
@@ -171,21 +171,23 @@ export default function PrivacyPage() {
                 </p>
               </li>
               <li>
-                <strong>Technical Logs:</strong> Temporary server logs for debugging and
-                performance monitoring. These contain no personally identifiable information and
-                are automatically rotated every 30 days.
+                <strong>Server Logs:</strong> Our web server logs each request, including your IP address,
+                the time, the address requested, and your browser details. If a request is blocked for
+                security reasons, our application log can also record the file name or image URL. We use
+                these logs for debugging, performance monitoring, and preventing abuse. Logs are rotated by
+                size. Rotated web server logs are deleted after 30 days, and the oldest application logs are
+                deleted as new ones are written.
               </li>
             </ul>
             <p className="font-medium mt-4">
               We do NOT collect:
             </p>
             <ul className="list-disc list-inside space-y-2 ml-4">
-              <li>Your images or any visual content you upload</li>
-              <li>Individual request details or image metadata</li>
+              <li>Copies of the images you upload</li>
               <li>Cookies or browser fingerprints of our own (Google AdSense may set cookies; see below)</li>
-              <li>Personal information (name, email, etc.)</li>
-              <li>IP addresses or precise location data</li>
-              <li>User accounts or authentication data (service is completely anonymous)</li>
+              <li>Your name, email address, or other contact details</li>
+              <li>Your precise location</li>
+              <li>User accounts (no sign-up is needed)</li>
             </ul>
           </div>
         </div>
@@ -218,8 +220,8 @@ export default function PrivacyPage() {
                 . You can block or delete these cookies in your browser settings.
               </li>
               <li>
-                <strong>Hetzner Cloud:</strong> Our hosting provider (Germany-based). Images are processed in memory
-                on our infrastructure and are never written to disk or persisted.
+                <strong>Hetzner Cloud:</strong> Our hosting provider (Germany-based). Our servers, including
+                the server logs described above, run on their infrastructure.
               </li>
             </ul>
           </div>
@@ -235,7 +237,7 @@ export default function PrivacyPage() {
               processing:
             </p>
             <ul className="list-disc list-inside space-y-2 ml-4">
-              <li>All connections use HTTPS encryption (TLS 1.3)</li>
+              <li>All connections use HTTPS encryption</li>
               <li>API rate limiting to prevent abuse</li>
               <li>Domain whitelist for URL-based uploads</li>
               <li>API key authentication for backend access</li>
@@ -250,13 +252,13 @@ export default function PrivacyPage() {
           </h2>
           <div className="space-y-4 text-gray-700 dark:text-gray-300">
             <p>
-              Since we don&apos;t collect or store personal data or images, there&apos;s nothing to request,
-              delete, or modify on our side (cookies set by Google AdSense are managed by Google and your
-              browser). You maintain complete control over your images:
+              We don&apos;t keep your images, so there are none for us to return or delete. Our server logs do
+              contain IP addresses, as described above. Cookies set by Google AdSense are managed by Google
+              and your browser. You stay in control of your images:
             </p>
             <ul className="list-disc list-inside space-y-2 ml-4">
               <li>Images never leave your device until you explicitly upload them</li>
-              <li>You can use the service anonymously without any account</li>
+              <li>You can use the service without an account</li>
               <li>Downloaded images are yours alone - we retain no copies</li>
             </ul>
           </div>
@@ -287,7 +289,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-8 text-sm text-gray-500 dark:text-gray-400">
-          <p>Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+          <p>Last updated: December 19, 2026</p>
         </div>
       </div>
     </div>
