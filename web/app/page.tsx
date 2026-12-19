@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import ImageUploader from '@/components/ImageUploader';
 import OptimizationControls from '@/components/OptimizationControls';
 import ResultsDisplay from '@/components/ResultsDisplay';
@@ -226,11 +227,17 @@ export default function Home() {
               🔒 Privacy First
             </h4>
             <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
-              <li>• No server storage - images processed in memory</li>
-              <li>• No tracking or personal data collection</li>
-              <li>• Images automatically deleted after processing</li>
-              <li>• Completely private and secure</li>
+              <li>• Images are deleted once your request finishes</li>
+              <li>• No account needed</li>
+              <li>• We use cookie-free analytics and heatmaps to see how the site is used</li>
+              <li>• Google shows ads here and may set cookies</li>
             </ul>
+            <Link
+              href="/privacy"
+              className="mt-2 inline-block text-sm font-medium text-green-800 dark:text-green-200 underline"
+            >
+              Read the privacy policy
+            </Link>
           </div>
         </div>
       </div>
