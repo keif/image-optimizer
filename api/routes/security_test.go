@@ -233,6 +233,10 @@ func TestDomainWhitelistEdgeCases(t *testing.T) {
 
 // TestFileSizeLimits tests that file size limits are enforced
 func TestFileSizeLimits(t *testing.T) {
+	// Fiber's default of 1s is too short for large uploads on a busy CI runner
+	// with the race detector on.
+	const testTimeoutMs = 10_000
+
 	app := fiber.New(fiber.Config{
 		BodyLimit: 20 * 1024 * 1024, // 20MB limit to match production
 	})
@@ -258,7 +262,7 @@ func TestFileSizeLimits(t *testing.T) {
 		req := httptest.NewRequest("POST", "/optimize", body)
 		req.Header.Set("Content-Type", writer.FormDataContentType())
 
-		resp, err := app.Test(req)
+		resp, err := app.Test(req, testTimeoutMs)
 		assert.NoError(t, err)
 
 		// Should return 413 (Request Entity Too Large) or 400 (Bad Request)
@@ -289,7 +293,7 @@ func TestFileSizeLimits(t *testing.T) {
 		req := httptest.NewRequest("POST", "/optimize", body)
 		req.Header.Set("Content-Type", writer.FormDataContentType())
 
-		resp, err := app.Test(req)
+		resp, err := app.Test(req, testTimeoutMs)
 		assert.NoError(t, err)
 		assert.Equal(t, 200, resp.StatusCode)
 		defer func() { _ = resp.Body.Close() }()
