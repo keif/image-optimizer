@@ -21,6 +21,9 @@ services:
       - RATE_LIMIT_ENABLED=true
       - RATE_LIMIT_MAX=100
       - RATE_LIMIT_WINDOW=1m
+      # Caddy runs on the host, so its requests arrive from the app-network
+      # gateway (pinned below). Trust X-Forwarded-For from that address only.
+      - TRUSTED_PROXIES=10.203.80.1
       # Production settings
       - API_KEY_AUTH_ENABLED=true
       - PUBLIC_OPTIMIZATION_ENABLED=true
@@ -119,3 +122,9 @@ volumes:
 networks:
   app-network:
     driver: bridge
+    # Fixed so TRUSTED_PROXIES can name the gateway. Outside Docker's default
+    # address pools, so it does not collide with auto-assigned networks.
+    ipam:
+      config:
+        - subnet: 10.203.80.0/24
+          gateway: 10.203.80.1

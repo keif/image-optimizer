@@ -21,6 +21,9 @@ Environment="RATE_LIMIT_ENABLED=true"
 Environment="RATE_LIMIT_MAX=100"
 Environment="RATE_LIMIT_WINDOW=1m"
 
+# Reverse proxy on this host whose X-Forwarded-For is trusted
+Environment="TRUSTED_PROXIES=127.0.0.1"
+
 # API Key Authentication (recommended for production)
 Environment="API_KEY_AUTH_ENABLED=true"
 
