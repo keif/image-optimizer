@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Rate limiting and security logs use each visitor's own address behind a reverse proxy. Previously all visitors shared one limit. Set `TRUSTED_PROXIES` to the proxy's address; forwarded headers from any other peer are ignored.
+
 ## [0.2.3] - 2026-12-15
 
 ### Changed

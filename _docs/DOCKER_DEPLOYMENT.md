@@ -314,6 +314,7 @@ Located in `docker-compose.prod.yml`:
 | `RATE_LIMIT_ENABLED` | true | Enable rate limiting |
 | `RATE_LIMIT_MAX` | 100 | Max requests per window |
 | `RATE_LIMIT_WINDOW` | 1m | Rate limit time window |
+| `TRUSTED_PROXIES` | 10.203.80.1 | Proxy whose `X-Forwarded-For` is trusted (the `app-network` gateway) |
 | `API_KEY_AUTH_ENABLED` | true | Require API keys |
 | `PUBLIC_OPTIMIZATION_ENABLED` | true | Allow public /optimize access |
 | `TRUSTED_ORIGINS` | <https://sosquishy.io>,... | CORS allowed origins |
