@@ -229,6 +229,11 @@ jobs:
           echo "Cleaning up old Docker images..."
           docker image prune -f
 
+          # Builds use --no-cache, so the cache is never reused and only fills the disk.
+          # The containers are already up, so a failed cleanup must not fail the deploy.
+          echo "Clearing Docker build cache..."
+          docker builder prune --all --force > /dev/null || echo "⚠️  Build cache cleanup failed"
+
           echo "✅ Deployment complete!"
           ENDSSH
 
