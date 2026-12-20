@@ -194,7 +194,8 @@ jobs:
           docker compose -f $DOCKER_COMPOSE_FILE ps
 
           # Verify API is healthy
-          if ! docker ps | grep -q "squish-api.*healthy"; then
+          # Match "(healthy)" with its parentheses: a bare "healthy" also matches "(unhealthy)"
+          if ! docker ps | grep -q "squish-api.*(healthy)"; then
             echo "❌ API container is not healthy!"
             docker logs squish-api --tail=50
             exit 1
@@ -203,13 +204,13 @@ jobs:
           echo "✓ API container is healthy"
 
           # Verify web is healthy or still starting (may need more time)
-          if docker ps | grep -q "squish-web.*healthy"; then
+          if docker ps | grep -q "squish-web.*(healthy)"; then
             echo "✓ Web container is healthy"
           elif docker ps | grep -q "squish-web.*starting"; then
             echo "⏳ Web container is starting (health check in progress)"
             echo "Waiting additional 30 seconds..."
             sleep 30
-            if docker ps | grep -q "squish-web.*healthy"; then
+            if docker ps | grep -q "squish-web.*(healthy)"; then
               echo "✓ Web container is now healthy"
             else
               echo "⚠️  Web container status:"
