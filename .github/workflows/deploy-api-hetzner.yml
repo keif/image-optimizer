@@ -230,6 +230,13 @@ jobs:
           echo "Cleaning up old Docker images..."
           docker image prune -f
 
+          # Keep the 10 newest versions of each image for rollbacks. Without --force,
+          # docker rmi refuses to delete an image that a container is using.
+          for repo in squish-api squish-web; do
+            docker images "\$repo" --format '{{.Repository}}:{{.Tag}}' | tail -n +11 | xargs -r docker rmi > /dev/null \
+              || echo "⚠️  Some old \$repo images were not removed"
+          done
+
           # Builds use --no-cache, so the cache is never reused and only fills the disk.
           # The containers are already up, so a failed cleanup must not fail the deploy.
           echo "Clearing Docker build cache..."
