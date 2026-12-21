@@ -138,7 +138,8 @@ export default function PrivacyPage() {
                 records the page, referring site, browser, operating system, device type, screen size,
                 language, and approximate location (country, region, city). It sets no cookies, uses your IP
                 address only to derive that approximate location and never stores it, and honors your
-                browser&apos;s Do Not Track setting.
+                browser&apos;s Do Not Track and Global Privacy Control settings: if your browser sends either, the
+                analytics script isn&apos;t loaded.
               </li>
               <li>
                 <strong>Anonymous Usage Events:</strong> Umami also records a few anonymous events, such as
@@ -149,7 +150,7 @@ export default function PrivacyPage() {
                 <strong>Heatmaps:</strong> Umami also records how the page is used (clicks, scrolling, mouse
                 movement, and the page layout) so we can see which parts of the site get attention. Everything
                 you type is masked, file names are hidden, and your images are never captured. Recording is
-                skipped when your browser sends Do Not Track.
+                skipped when your browser sends Do Not Track or Global Privacy Control.
               </li>
               <li>
                 <strong>Advertising:</strong> Google AdSense loads on every page to show ads. Google can set

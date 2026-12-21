@@ -32,6 +32,9 @@ test('production with host and website id renders the Umami tag and recorder', a
   assert.equal(m.analyticsScript.src, 'https://stats.example.com/script.js');
   assert.equal(m.analyticsScript.attrs['data-website-id'], 'site-id');
   assert.equal(m.analyticsScript.attrs['data-domains'], 'sosquishy.io');
+  assert.equal(m.analyticsScript.attrs['data-exclude-search'], 'true');
+  assert.equal(m.analyticsScript.attrs['data-exclude-hash'], 'true');
+  assert.equal(m.analyticsScript.attrs['data-do-not-track'], 'true');
   assert.deepEqual(m.recorderConfig, {
     src: 'https://stats.example.com/recorder.js',
     websiteId: 'site-id',
@@ -56,6 +59,7 @@ for (const [name, env] of [
     assert.equal(m.analyticsScript, null);
     assert.equal(m.recorderConfig, null);
     assert.doesNotThrow(() => m.trackEvent('x', { a: 1 }));
+    assert.doesNotThrow(() => m.loadAnalytics());
   });
 }
 

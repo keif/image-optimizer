@@ -13,8 +13,8 @@ importers:
   .:
     dependencies:
       '@fullybakedlabs/analytics':
-        specifier: git+https://github.com/FullyBakedLabs/analytics.git#v0.1.0
-        version: git+https://github.com/FullyBakedLabs/analytics.git#075d8e3da6c73fa2b93d6ae57ae8086088b56063
+        specifier: git+https://github.com/FullyBakedLabs/analytics.git#v0.4.0
+        version: git+https://github.com/FullyBakedLabs/analytics.git#d86d1c825396edc171e9b8da0a34d43e2c9d2241
       lucide-react:
         specifier: ^1.91.0
         version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
@@ -194,9 +194,9 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fullybakedlabs/analytics@git+https://github.com/FullyBakedLabs/analytics.git#075d8e3da6c73fa2b93d6ae57ae8086088b56063':
-    resolution: {commit: 075d8e3da6c73fa2b93d6ae57ae8086088b56063, repo: https://github.com/FullyBakedLabs/analytics.git, type: git}
-    version: 0.1.0
+  '@fullybakedlabs/analytics@git+https://github.com/FullyBakedLabs/analytics.git#d86d1c825396edc171e9b8da0a34d43e2c9d2241':
+    resolution: {commit: d86d1c825396edc171e9b8da0a34d43e2c9d2241, repo: https://github.com/FullyBakedLabs/analytics.git, type: git}
+    version: 0.4.0
     engines: {node: '>=22'}
 
   '@humanfs/core@0.19.2':
@@ -2313,7 +2313,7 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fullybakedlabs/analytics@git+https://github.com/FullyBakedLabs/analytics.git#075d8e3da6c73fa2b93d6ae57ae8086088b56063': {}
+  '@fullybakedlabs/analytics@git+https://github.com/FullyBakedLabs/analytics.git#d86d1c825396edc171e9b8da0a34d43e2c9d2241': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
