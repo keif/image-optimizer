@@ -317,7 +317,7 @@ Located in `docker-compose.prod.yml`:
 | `TRUSTED_PROXIES` | 10.203.80.1 | Proxy whose `X-Forwarded-For` is trusted (the `app-network` gateway) |
 | `API_KEY_AUTH_ENABLED` | true | Require API keys |
 | `PUBLIC_OPTIMIZATION_ENABLED` | true | Allow public /optimize access |
-| `TRUSTED_ORIGINS` | <https://sosquishy.io>,... | CORS allowed origins |
+| `TRUSTED_ORIGINS` | (unset) | Origins that skip the key check on every route. Origin headers can be forged, so production leaves this unset |
 | `ALLOWED_DOMAINS` | cloudinary.com,... | Domains for URL fetching |
 
 To update environment variables:

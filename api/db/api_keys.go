@@ -71,6 +71,20 @@ func ValidateAPIKey(key string) bool {
 	return !revokedAt.Valid // Valid if not revoked
 }
 
+// HasActiveAPIKey reports whether at least one unrevoked API key exists.
+// On a query error it returns true, so callers that use it to open the
+// bootstrap path fail closed.
+func HasActiveAPIKey() bool {
+	var exists bool
+	err := DB.QueryRow(
+		"SELECT EXISTS (SELECT 1 FROM api_keys WHERE revoked_at IS NULL)",
+	).Scan(&exists)
+	if err != nil {
+		return true
+	}
+	return exists
+}
+
 // GetAPIKey retrieves an API key by its key string
 func GetAPIKey(key string) (*APIKey, error) {
 	var apiKey APIKey
