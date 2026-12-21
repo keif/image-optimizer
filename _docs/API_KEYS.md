@@ -4,7 +4,7 @@ Squish uses bearer-style API keys stored in SQLite. Authentication is enabled by
 
 ## Bootstrapping
 
-`POST /api/keys` is intentionally left open so you can create the first key:
+`POST /api/keys` works without a key only while no active key exists, so you can create the first one on a fresh install:
 
 ```bash
 curl -X POST "http://localhost:8080/api/keys" \
@@ -24,6 +24,17 @@ Response:
 ```
 
 Save the `key` immediately—it is only returned once.
+
+Once an active key exists, creating another needs one:
+
+```bash
+curl -X POST "http://localhost:8080/api/keys" \
+  -H "Authorization: Bearer sk_..." \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Cron job"}'
+```
+
+If every key is revoked, the open bootstrap path comes back.
 
 ## List Keys
 
@@ -64,7 +75,7 @@ The following endpoints remain open so the public web UI works out-of-the-box:
 - `GET /health`
 - `/swagger/*`
 - `/optimize` + `/batch-optimize` (when `PUBLIC_OPTIMIZATION_ENABLED=true`)
-- `POST /api/keys` (bootstrap only)
+- `POST /api/keys` (only while no active key exists)
 
 All other routes—including key listing/revocation, metrics, spritesheet APIs, and admin tasks—require a valid key.
 

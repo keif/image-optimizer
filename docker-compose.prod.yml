@@ -27,8 +27,8 @@ services:
       # Production settings
       - API_KEY_AUTH_ENABLED=true
       - PUBLIC_OPTIMIZATION_ENABLED=true
-      # Trusted Origins - production domains
-      - TRUSTED_ORIGINS=https://sosquishy.io,https://www.sosquishy.io
+      # No TRUSTED_ORIGINS: the web UI only calls public routes, and a
+      # forged Origin header would otherwise skip the key check everywhere.
       # CORS Origins - required for CORS headers
       - CORS_ORIGINS=https://sosquishy.io,https://www.sosquishy.io
       - ALLOWED_DOMAINS=cloudinary.com,imgur.com,unsplash.com,pexels.com,localhost

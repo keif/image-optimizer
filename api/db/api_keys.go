@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"log"
 	"time"
@@ -69,6 +70,58 @@ func ValidateAPIKey(key string) bool {
 	}
 
 	return !revokedAt.Valid // Valid if not revoked
+}
+
+// ErrBootstrapClosed is returned by CreateFirstAPIKey when an active key
+// already exists.
+var ErrBootstrapClosed = errors.New("an active API key already exists")
+
+// CreateFirstAPIKey creates a key only if no active key exists. The check and
+// the insert are one statement, so overlapping bootstrap requests cannot both
+// create a key.
+func CreateFirstAPIKey(name string) (*APIKey, error) {
+	key, err := GenerateAPIKey()
+	if err != nil {
+		return nil, err
+	}
+
+	result, err := DB.Exec(
+		`INSERT INTO api_keys (key, name)
+		 SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM api_keys WHERE revoked_at IS NULL)`,
+		key, name,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to insert API key: %w", err)
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return nil, fmt.Errorf("failed to get rows affected: %w", err)
+	}
+	if rows == 0 {
+		return nil, ErrBootstrapClosed
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return nil, fmt.Errorf("failed to get last insert ID: %w", err)
+	}
+
+	return &APIKey{ID: int(id), Key: key, Name: name, CreatedAt: time.Now()}, nil
+}
+
+// HasActiveAPIKey reports whether at least one unrevoked API key exists.
+// On a query error it returns true, so callers that use it to open the
+// bootstrap path fail closed.
+func HasActiveAPIKey() bool {
+	var exists bool
+	err := DB.QueryRow(
+		"SELECT EXISTS (SELECT 1 FROM api_keys WHERE revoked_at IS NULL)",
+	).Scan(&exists)
+	if err != nil {
+		return true
+	}
+	return exists
 }
 
 // GetAPIKey retrieves an API key by its key string
