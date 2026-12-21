@@ -155,6 +155,10 @@ func isTrustedOrigin(c *fiber.Ctx, trustedOrigins []string) bool {
 	return false
 }
 
+// BootstrapLocalKey is set in fiber Locals when a key-creation request was let
+// through without a key because no active key existed.
+const BootstrapLocalKey = "apiKeyBootstrap"
+
 // isKeyCreation reports whether the request is POST /api/keys. Fiber routes
 // are case-insensitive and ignore a trailing slash, so the match is too.
 func isKeyCreation(c *fiber.Ctx) bool {
@@ -174,7 +178,10 @@ func RequireAPIKey() fiber.Handler {
 
 		// Bootstrap: allow creating a key without one only while no active
 		// key exists, so the first key can be made on a fresh install.
+		// The handler must create the key with db.CreateFirstAPIKey, which
+		// re-checks atomically, so overlapping requests can't both succeed.
 		if isKeyCreation(c) && !db.HasActiveAPIKey() {
+			c.Locals(BootstrapLocalKey, true)
 			return c.Next()
 		}
 

@@ -1,11 +1,13 @@
 package routes
 
 import (
+	"errors"
 	"os"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/keif/image-optimizer/db"
+	"github.com/keif/image-optimizer/middleware"
 )
 
 // isProductionEnv checks if we're running in production mode
@@ -67,8 +69,19 @@ func createAPIKey(c *fiber.Ctx) error {
 		})
 	}
 
-	// Create API key
-	apiKey, err := db.CreateAPIKey(req.Name)
+	// A request let through without a key may only create the first key.
+	var apiKey *db.APIKey
+	var err error
+	if bootstrap, _ := c.Locals(middleware.BootstrapLocalKey).(bool); bootstrap {
+		apiKey, err = db.CreateFirstAPIKey(req.Name)
+		if errors.Is(err, db.ErrBootstrapClosed) {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+				"error": "Missing API key. Please provide an API key in the Authorization header.",
+			})
+		}
+	} else {
+		apiKey, err = db.CreateAPIKey(req.Name)
+	}
 	if err != nil {
 		return apiErrorResponse(c, fiber.StatusInternalServerError, "Failed to create API key", err)
 	}
