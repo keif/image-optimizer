@@ -25,22 +25,25 @@ through `@fullybakedlabs/analytics`. The config lives in one place,
 
 - **Off by default.** The tracker only loads in a production build with
   `NEXT_PUBLIC_UMAMI_HOST` and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` set at build
-  time. Otherwise no script tag is rendered and `trackEvent` is a no-op.
+  time. Otherwise no script is loaded and `trackEvent` is a no-op.
 - **Domains.** `domains: ['sosquishy.io']`. Umami drops hits from any other
   host, so localhost, staging and the standalone binary never record.
-- **Do Not Track.** The tracker tag sets `data-do-not-track="true"`. The
-  heatmap recorder repeats the DNT and hostname checks itself
-  ([web/app/layout.tsx](web/app/layout.tsx), the `umami-recorder` script).
-- **URL scrubbing.** `data-exclude-search="true"` and
-  `data-exclude-hash="true"`, so query strings and hashes are never recorded.
+- **Do Not Track and Global Privacy Control.** The tracker and the heatmap
+  recorder are injected client-side by
+  [web/components/Analytics.tsx](web/components/Analytics.tsx), which loads
+  neither when the browser sends either signal. The recorder also repeats the
+  hostname check, since `recorder.js` reads only `data-website-id`.
+- **URL scrubbing.** `excludeSearch` and `excludeHash` in the config set
+  `data-exclude-search` and `data-exclude-hash`, so query strings and hashes
+  are never recorded.
 - **Page views.** Umami's script records a page view on load and on
   client-side route changes. No custom page calls.
 - **Heatmaps.** Umami's `recorder.js` masks inputs and does not inline
   images. Anything else that could identify someone (file names, previews)
   carries the `rr-block` or `rr-mask` class.
-- **Script tag id.** The tag is `id="umami-tracker"`. Never use `id="umami"`:
-  the element becomes `window.umami`, the tracker skips installing its API,
-  and every custom event is silently lost (fixed in #89).
+- **No `id="umami"` on any element.** An element with that id becomes
+  `window.umami`, the tracker skips installing its API, and every custom event
+  is silently lost (fixed in #89). The injected tracker has no id.
 
 Shared helpers in `web/lib/analytics.ts` keep values coarse:
 
