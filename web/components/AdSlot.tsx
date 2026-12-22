@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { ADSENSE_PUBLISHER_ID } from '@/lib/adsense';
+import { useEffect, useRef, useState } from 'react';
+import { ADSENSE_LOAD_TIMEOUT_MS, ADSENSE_PUBLISHER_ID, adsenseLoaded } from '@/lib/adsense';
 
 declare global {
   interface Window {
@@ -21,7 +21,8 @@ interface AdSlotProps {
   responsive?: boolean;
   /** AdSense layout hint. Use 'in-article' for prose-flow ads. */
   layout?: 'in-article';
-  /** Extra classes applied alongside the required `adsbygoogle` class. */
+  /** Extra classes applied alongside the required `adsbygoogle` class. Put the
+   *  slot's spacing here, not on a wrapper, so it goes away with a hidden slot. */
   className?: string;
   /** Inline style overrides. A min-height is set by default to reserve space
    *  and prevent CLS while AdSense initializes. */
@@ -48,6 +49,10 @@ export function AdSlot({
   // didn't specify one.
   const effectiveFormat: AdFormat = format ?? (layout === 'in-article' ? 'fluid' : 'auto');
   const pushed = useRef(false);
+  // Hides the slot when the AdSense script never runs (blocked or offline).
+  // Unfilled slots are hidden in globals.css instead.
+  // ponytail: a script that arrives after the timeout can't fill a hidden slot; fine for blockers.
+  const [scriptMissing, setScriptMissing] = useState(false);
 
   useEffect(() => {
     if (pushed.current) return;
@@ -59,11 +64,18 @@ export function AdSlot({
     }
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!adsenseLoaded(window.adsbygoogle)) setScriptMissing(true);
+    }, ADSENSE_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <ins
       className={`adsbygoogle ${className ?? ''}`.trim()}
       style={{
-        display: 'block',
+        display: scriptMissing ? 'none' : 'block',
         minHeight: 280,
         // In-article units are centered in their container per Google's
         // recommended snippet for that format.

@@ -263,9 +263,7 @@ export default function CompressionGuide() {
 
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
 
-        <div className="not-prose my-8">
-          <AdSlot slot={ADSENSE_SLOTS.articleMidContent} layout="in-article" />
-        </div>
+        <AdSlot slot={ADSENSE_SLOTS.articleMidContent} layout="in-article" className="not-prose my-8" />
 
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Finding the Sweet Spot: Quality vs. File Size</h2>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">

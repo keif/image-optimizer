@@ -231,9 +231,7 @@ export default function WhatAreSpriteSheets() {
 
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
 
-        <div className="not-prose my-8">
-          <AdSlot slot={ADSENSE_SLOTS.articleMidContent} layout="in-article" />
-        </div>
+        <AdSlot slot={ADSENSE_SLOTS.articleMidContent} layout="in-article" className="not-prose my-8" />
 
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Sprite Sheets in Games</h2>
 
