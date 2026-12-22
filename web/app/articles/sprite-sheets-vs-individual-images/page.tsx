@@ -275,9 +275,7 @@ export default function SpriteSheetVsIndividualImages() {
         </p>
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
 
-        <div className="not-prose my-8">
-          <AdSlot slot={ADSENSE_SLOTS.articleMidContent} layout="in-article" />
-        </div>
+        <AdSlot slot={ADSENSE_SLOTS.articleMidContent} layout="in-article" className="not-prose my-8" />
 
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Workflow & Maintenance: The Developer Experience</h2>
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Individual Images: Simpler Workflow</h3>
