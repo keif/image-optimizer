@@ -22,7 +22,7 @@ interface AdSlotProps {
   /** AdSense layout hint. Use 'in-article' for prose-flow ads. */
   layout?: 'in-article';
   /** Extra classes applied alongside the required `adsbygoogle` class. Put the
-   *  slot's spacing here, not on a wrapper, so it goes away with a hidden slot. */
+   *  slot's spacing here, not on a wrapper, so it collapses with the slot. */
   className?: string;
   /** Inline style overrides. A min-height is set by default to reserve space
    *  and prevent CLS while AdSense initializes. */
@@ -49,9 +49,9 @@ export function AdSlot({
   // didn't specify one.
   const effectiveFormat: AdFormat = format ?? (layout === 'in-article' ? 'fluid' : 'auto');
   const pushed = useRef(false);
-  // Hides the slot when the AdSense script never runs (blocked or offline).
-  // Unfilled slots are hidden in globals.css instead.
-  // ponytail: a script that arrives after the timeout can't fill a hidden slot; fine for blockers.
+  // Shrinks the slot to nothing when the AdSense script hasn't run in time
+  // (blocked, offline, or slow). It stays in the layout so a late script can
+  // still fill it. Unfilled slots are hidden in globals.css instead.
   const [scriptMissing, setScriptMissing] = useState(false);
 
   useEffect(() => {
@@ -65,18 +65,28 @@ export function AdSlot({
   }, []);
 
   useEffect(() => {
+    let loader: HTMLElement | null = null;
+    const restore = () => setScriptMissing(false);
     const timer = setTimeout(() => {
-      if (!adsenseLoaded(window.adsbygoogle)) setScriptMissing(true);
+      if (adsenseLoaded(window.adsbygoogle)) return;
+      setScriptMissing(true);
+      // Looked up here: Next injects the loader after hydration.
+      loader = document.getElementById('adsbygoogle-loader');
+      loader?.addEventListener('load', restore, { once: true });
     }, ADSENSE_LOAD_TIMEOUT_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      loader?.removeEventListener('load', restore);
+    };
   }, []);
 
   return (
     <ins
       className={`adsbygoogle ${className ?? ''}`.trim()}
       style={{
-        display: scriptMissing ? 'none' : 'block',
-        minHeight: 280,
+        display: 'block',
+        // Inline margin: 0 overrides spacing passed in className.
+        ...(scriptMissing ? { minHeight: 0, margin: 0 } : { minHeight: 280 }),
         // In-article units are centered in their container per Google's
         // recommended snippet for that format.
         ...(layout === 'in-article' ? { textAlign: 'center' } : null),
