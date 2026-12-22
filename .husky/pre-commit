@@ -13,8 +13,9 @@ if [ -n "$STAGED_GO_FILES" ]; then
     echo "🔍 Linting Go files..."
     # golangci-lint needs whole packages, relative to api/ (where .golangci.yml lives).
     GO_PKGS=$(for f in $STAGED_GO_FILES; do echo "./$(dirname "${f#api/}")"; done | sort -u)
-    (cd api && golangci-lint run $GO_PKGS)
-    LINT_STATUS=$?
+    # Husky runs hooks with sh -e, so capture the status instead of letting it abort.
+    LINT_STATUS=0
+    (cd api && golangci-lint run $GO_PKGS) || LINT_STATUS=$?
     # Exit 1 means lint issues: block the commit. Any other failure is the tool itself
     # (crash, old binary for this Go version), so warn and let CI catch it.
     if [ $LINT_STATUS -eq 1 ]; then
