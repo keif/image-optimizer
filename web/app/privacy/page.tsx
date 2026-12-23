@@ -172,11 +172,12 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Server Logs:</strong> Our web server logs each request, including your IP address,
-                the time, the address requested, and your browser details. If a request is blocked for
-                security reasons, our application log can also record the file name or image URL. We use
+                the time, the address requested, and your browser details. Our image API also logs each
+                request it receives, including your IP address, the time, and the address requested. If it
+                blocks a request for security reasons, it can also record the file name or image URL. We use
                 these logs for debugging, performance monitoring, and preventing abuse. Logs are rotated by
-                size. Rotated web server logs are deleted after 30 days, and the oldest application logs are
-                deleted as new ones are written.
+                size. Rotated web server logs are deleted after 30 days. API logs have no fixed deletion
+                date: the oldest are deleted as new ones are written.
               </li>
             </ul>
             <p className="font-medium mt-4">
@@ -289,7 +290,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-8 text-sm text-gray-500 dark:text-gray-400">
-          <p>Last updated: December 19, 2026</p>
+          <p>Last updated: December 23, 2026</p>
         </div>
       </div>
     </div>

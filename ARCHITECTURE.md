@@ -231,7 +231,7 @@ RATE_LIMIT_WINDOW=1m
 
 - Images are never kept: processing is in memory, and uploads over 16 MB may use temp files that are removed when the request ends
 - No cookies of our own; anonymous page views, events and heatmaps via self-hosted Umami (no IPs stored in Umami)
-- Google AdSense loads on every page and may set its own cookies
+- Google AdSense loads on every page and may set its own cookies; ads and analytics are both skipped under Do Not Track and Global Privacy Control
 - No optimization history—fully stateless
 - GDPR-friendly by design
 - Open source for transparency and audits
