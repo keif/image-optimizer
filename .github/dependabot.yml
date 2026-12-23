@@ -40,6 +40,11 @@ updates:
           - "patch"
     registries:
       - fbl-analytics
+    ignore:
+      # typescript-eslint (via eslint-config-next) only supports typescript <6.1, so TS 7
+      # breaks lint. Drop this once typescript-eslint supports TS 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # ── Go: API service ────────────────────────────────────────────────────
   - package-ecosystem: "gomod"
