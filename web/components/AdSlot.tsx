@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { optedOut } from '@fullybakedlabs/analytics/browser';
 import { ADSENSE_LOAD_TIMEOUT_MS, ADSENSE_PUBLISHER_ID, adsenseLoaded } from '@/lib/adsense';
 
 declare global {
@@ -8,6 +9,8 @@ declare global {
     adsbygoogle?: unknown[];
   }
 }
+
+const noSubscription = () => () => {};
 
 type AdFormat = 'auto' | 'fluid' | 'rectangle' | 'horizontal' | 'vertical';
 
@@ -33,8 +36,9 @@ interface AdSlotProps {
  * Renders a Google AdSense ad unit and triggers the push call after mount.
  *
  * Strict Mode mounts effects twice in dev; the `pushed` ref ensures we only
- * push once per slot regardless. The loader script is added globally in
- * app/layout.tsx.
+ * push once per slot regardless. The loader script is added globally by
+ * AdSenseLoader. Under Do Not Track or Global Privacy Control the script never
+ * loads, so the slot removes itself after hydration.
  */
 export function AdSlot({
   slot,
@@ -53,9 +57,12 @@ export function AdSlot({
   // (blocked, offline, or slow). It stays in the layout so a late script can
   // still fill it. Unfilled slots are hidden in globals.css instead.
   const [scriptMissing, setScriptMissing] = useState(false);
+  // False during SSR and hydration, then the browser's real answer. The signal
+  // can't change while the page is open, so there's nothing to subscribe to.
+  const skipped = useSyncExternalStore(noSubscription, optedOut, () => false);
 
   useEffect(() => {
-    if (pushed.current) return;
+    if (optedOut() || pushed.current) return;
     pushed.current = true;
     try {
       (window.adsbygoogle = window.adsbygoogle ?? []).push({});
@@ -65,6 +72,7 @@ export function AdSlot({
   }, []);
 
   useEffect(() => {
+    if (optedOut()) return;
     let loader: HTMLElement | null = null;
     const restore = () => setScriptMissing(false);
     const timer = setTimeout(() => {
@@ -79,6 +87,8 @@ export function AdSlot({
       loader?.removeEventListener('load', restore);
     };
   }, []);
+
+  if (skipped) return null;
 
   return (
     <ins

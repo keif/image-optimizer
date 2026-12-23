@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import Link from "next/link";
 import "./globals.css";
 import SupportBanner from "@/components/SupportBanner";
 import SocialLinks from "@/components/SocialLinks";
 import Analytics from "@/components/Analytics";
+import AdSenseLoader from "@/components/AdSenseLoader";
 
 export const metadata: Metadata = {
   title: "Squish - Image Optimizer",
@@ -128,13 +128,8 @@ export default function RootLayout({
         {/* Analytics (Umami, self-hosted, via @fullybakedlabs/analytics) and its heatmap recorder.
             Client-side, so it can skip both under Do Not Track and Global Privacy Control. */}
         <Analytics />
-        <Script
-          id="adsbygoogle-loader"
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2266405283226544"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        {/* Google AdSense, skipped under Do Not Track and Global Privacy Control. */}
+        <AdSenseLoader />
       </body>
     </html>
   );
