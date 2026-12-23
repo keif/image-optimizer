@@ -2,7 +2,7 @@
 
 The visual and voice direction for sosquishy.io and any companion surfaces (CLI website, docs, marketing).
 
-Canonical reference: `~/.gstack/projects/keif-image-optimizer/designs/design-system-20261217/preview.html` (2026-12-17). It replaces the June 2026 homepage mockup, which covered only the empty homepage.
+Canonical reference: `~/.gstack/projects/keif-image-optimizer/designs/design-system-20261217/preview.html` (2026-12-17). It replaces the June 2026 homepage mockup, which covered only the empty homepage. Where the two differ, this file wins: the preview still shows an older upload limit and privacy line.
 
 ## Voice
 
@@ -13,13 +13,13 @@ Squish is a high-performance image optimizer that doesn't feel corporate. The br
 | "Squish your images." | "Optimize your visual assets." |
 | "Drop an image here." | "Please select a file to upload." |
 | "This one grew by 504 KB." | "Optimization complete!" (when it wasn't) |
-| "Processed in memory on our server and never stored." | "Privacy-first." / "No tracking." |
+| "Images are deleted once your request finishes." | "Privacy-first." / "No tracking." |
 
 No marketing jargon (`leverage`, `robust`, `comprehensive`, `solutions`). No happy talk. No interjections (`Hey there!`, `Welcome!`). If a sentence sounds like it could ship in any product's marketing, rewrite it.
 
 ### Say what actually happened
 
-- **Privacy copy must be true.** Images are processed in memory on the API server and not stored. The site does run Umami analytics and AdSense, so never claim "no tracking". Link the privacy line to a page that names both.
+- **Privacy copy must be true.** Images are deleted once the request finishes, but large uploads can use a temp file while it runs, so never claim "in memory only" or "never written to disk". The site does run Umami analytics and AdSense, so never claim "no tracking". Link the privacy line to a page that names both.
 - **Results must be true.** If the output is larger than the input, say so in the result, show it growing, and offer "Keep my original" plus one concrete fix. Never present a bigger file as a success.
 - **Errors say what to do next** and keep the user's image and settings so they can retry.
 
@@ -63,7 +63,7 @@ Mint, mint-700, peach and peach-700 are the same in both modes.
 
 **Rules:**
 
-- **Mint and peach are backgrounds, never text.** Mint-700 on cream is 2.0:1. Text is always ink (light) or cream (dark). Ink on mint is 9.0:1 and ink on peach is 8.7:1.
+- **Mint and peach are backgrounds, never text.** Mint-700 on cream is 2.0:1. Text on them is always ink, in both light and dark mode; cream on either is only about 1.4:1. Ink on mint is 9.0:1 and ink on peach is 8.7:1.
 - **Flat page background.** The June radial mint/peach glows are gone. Colour comes from the drop zone, the blob, the highlight block and the action button, not from the page.
 - **No gradients on buttons, wordmarks or backgrounds.** The only two-colour fill is the headline highlight block.
 
@@ -154,7 +154,7 @@ Plain links, `padding: 8px 14px`, 10px radius, cream-100 background on hover and
 The hero element on the empty state. White (raised) background, 3px dashed mint-700 border, 28px radius, signature shadow, `-1.2deg` tilt. Contains:
 
 - "Drop an image here" (24px, 800)
-- "or choose one from your computer, up to 50 MB" (15px, ink-soft)
+- "or choose one from your computer, up to 20 MB" (15px, ink-soft)
 - Ink "Choose an image" button
 - Format chips
 - "or try a sample photo" link
@@ -189,7 +189,7 @@ The packed sheet is the page: a large checkerboard canvas with the sheet outline
 
 ### Articles
 
-A 680px reading column with a 260px sticky sidebar: a small dashed drop target ("Got one to squish?") and the on-page contents. Links are underlined in mint-700 (2px, 3px offset). Ad slots keep a reserved height, a dashed border and an "Advertisement" label, and never sit beside a control.
+A 680px reading column with a 260px sticky sidebar: a small dashed drop target ("Got one to squish?") and the on-page contents. Links are underlined in mint-700 (2px, 3px offset). Ad slots reserve their height while an ad loads and collapse, border and label included, when none does. A filled slot has a dashed border and an "Advertisement" label. Slots never sit beside a control.
 
 ### Donations
 
