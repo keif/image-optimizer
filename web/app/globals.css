@@ -61,3 +61,9 @@
     }
   }
 }
+
+/* Google marks a slot it couldn't fill with data-ad-status="unfilled". Hide it
+   so empty slots don't leave a blank gap. !important beats the inline display. */
+ins.adsbygoogle[data-ad-status='unfilled'] {
+  display: none !important;
+}

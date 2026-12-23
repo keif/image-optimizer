@@ -8,7 +8,8 @@ export type { EventData };
  *
  * Tracking is fully off unless this is a production build AND both
  * NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID are set at build
- * time. When off, no script tag is rendered and no requests are made.
+ * time. When off, or when the browser sends Do Not Track or Global Privacy
+ * Control, no script is loaded and no requests are made.
  *
  * Privacy rules: event data never carries filenames, image contents, API keys
  * or anything personal. Counts and percentages are bucketed.
@@ -30,12 +31,15 @@ export const analyticsConfig: AnalyticsConfig = {
   scriptName: process.env.NEXT_PUBLIC_UMAMI_SCRIPT_NAME ?? '',
   // Only production hosts are counted; dev, staging and the standalone binary never are.
   domains: ['sosquishy.io'],
+  // Query strings and #fragments stay out of recorded URLs.
+  excludeSearch: true,
+  excludeHash: true,
   enabled: process.env.NODE_ENV === 'production',
 };
 
 export const ANALYTICS_ENABLED = isEnabled(analyticsConfig);
 
-/** The tracker script (src + attrs), or null when tracking is off. */
+/** The tracker script (src + attrs), or null when tracking is off. Loaded by loadAnalytics(). */
 export const analyticsScript = scriptTag(analyticsConfig);
 
 /** Heatmap recorder served by the same Umami instance. Null unless Umami is on. */
@@ -49,6 +53,9 @@ export const recorderConfig =
     : null;
 
 const analytics = createBrowserAnalytics(analyticsConfig);
+
+/** Injects the tracker once. A no-op when tracking is off or the browser opts out. */
+export const loadAnalytics = analytics.load;
 
 /** Sends a custom event. A no-op when tracking is off or the script hasn't loaded. Never throws. */
 export const trackEvent = analytics.track;

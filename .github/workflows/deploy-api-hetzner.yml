@@ -194,7 +194,8 @@ jobs:
           docker compose -f $DOCKER_COMPOSE_FILE ps
 
           # Verify API is healthy
-          if ! docker ps | grep -q "squish-api.*healthy"; then
+          # Match "(healthy)" with its parentheses: a bare "healthy" also matches "(unhealthy)"
+          if ! docker ps | grep -q "squish-api.*(healthy)"; then
             echo "❌ API container is not healthy!"
             docker logs squish-api --tail=50
             exit 1
@@ -203,13 +204,13 @@ jobs:
           echo "✓ API container is healthy"
 
           # Verify web is healthy or still starting (may need more time)
-          if docker ps | grep -q "squish-web.*healthy"; then
+          if docker ps | grep -q "squish-web.*(healthy)"; then
             echo "✓ Web container is healthy"
           elif docker ps | grep -q "squish-web.*starting"; then
             echo "⏳ Web container is starting (health check in progress)"
             echo "Waiting additional 30 seconds..."
             sleep 30
-            if docker ps | grep -q "squish-web.*healthy"; then
+            if docker ps | grep -q "squish-web.*(healthy)"; then
               echo "✓ Web container is now healthy"
             else
               echo "⚠️  Web container status:"
@@ -228,6 +229,18 @@ jobs:
           # Cleanup old images
           echo "Cleaning up old Docker images..."
           docker image prune -f
+
+          # Keep the 10 newest versions of each image for rollbacks. Without --force,
+          # docker rmi refuses to delete an image that a container is using.
+          for repo in squish-api squish-web; do
+            docker images "\$repo" --format '{{.Repository}}:{{.Tag}}' | tail -n +11 | xargs -r docker rmi > /dev/null \
+              || echo "⚠️  Some old \$repo images were not removed"
+          done
+
+          # Builds use --no-cache, so the cache is never reused and only fills the disk.
+          # The containers are already up, so a failed cleanup must not fail the deploy.
+          echo "Clearing Docker build cache..."
+          docker builder prune --all --force > /dev/null || echo "⚠️  Build cache cleanup failed"
 
           echo "✅ Deployment complete!"
           ENDSSH

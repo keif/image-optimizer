@@ -21,11 +21,14 @@ services:
       - RATE_LIMIT_ENABLED=true
       - RATE_LIMIT_MAX=100
       - RATE_LIMIT_WINDOW=1m
+      # Caddy runs on the host, so its requests arrive from the app-network
+      # gateway (pinned below). Trust X-Forwarded-For from that address only.
+      - TRUSTED_PROXIES=10.203.80.1
       # Production settings
       - API_KEY_AUTH_ENABLED=true
       - PUBLIC_OPTIMIZATION_ENABLED=true
-      # Trusted Origins - production domains
-      - TRUSTED_ORIGINS=https://sosquishy.io,https://www.sosquishy.io
+      # No TRUSTED_ORIGINS: the web UI only calls public routes, and a
+      # forged Origin header would otherwise skip the key check everywhere.
       # CORS Origins - required for CORS headers
       - CORS_ORIGINS=https://sosquishy.io,https://www.sosquishy.io
       - ALLOWED_DOMAINS=cloudinary.com,imgur.com,unsplash.com,pexels.com,localhost
@@ -84,7 +87,8 @@ services:
     networks:
       - app-network
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/"]
+      # Not localhost: it resolves to ::1 in the container, and Next.js listens on IPv4 only
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -119,3 +123,9 @@ volumes:
 networks:
   app-network:
     driver: bridge
+    # Fixed so TRUSTED_PROXIES can name the gateway. Outside Docker's default
+    # address pools, so it does not collide with auto-assigned networks.
+    ipam:
+      config:
+        - subnet: 10.203.80.0/24
+          gateway: 10.203.80.1

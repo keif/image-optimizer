@@ -16,8 +16,9 @@ sosquishy.io {
 
         # Headers
         header_up Host {host}
-        header_up X-Real-IP {remote}
-        header_up X-Forwarded-For {remote}
+        # {remote_host} is the bare IP; {remote} includes the port
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
         header_up X-Forwarded-Proto {scheme}
     }
 
@@ -76,8 +77,9 @@ api.sosquishy.io {
 
         # Headers
         header_up Host {host}
-        header_up X-Real-IP {remote}
-        header_up X-Forwarded-For {remote}
+        # {remote_host} is the bare IP; {remote} includes the port
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
         header_up X-Forwarded-Proto {scheme}
     }
 

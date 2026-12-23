@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import Link from "next/link";
 import "./globals.css";
 import SupportBanner from "@/components/SupportBanner";
 import SocialLinks from "@/components/SocialLinks";
-import { analyticsScript, recorderConfig } from "@/lib/analytics";
+import Analytics from "@/components/Analytics";
+import AdSenseLoader from "@/components/AdSenseLoader";
 
 export const metadata: Metadata = {
   title: "Squish - Image Optimizer",
@@ -125,46 +125,11 @@ export default function RootLayout({
           </footer>
           <SupportBanner />
         </div>
-        {/* Analytics (Umami, self-hosted, via @fullybakedlabs/analytics). Rendered only in
-            production builds with NEXT_PUBLIC_UMAMI_HOST and NEXT_PUBLIC_UMAMI_WEBSITE_ID set.
-            Never give this tag id="umami": an element id becomes a window
-            global, and script.js skips installing window.umami (track,
-            getSession) when that global already exists. */}
-        {analyticsScript && (
-          <Script
-            id="umami-tracker"
-            src={analyticsScript.src}
-            data-website-id={analyticsScript.attrs["data-website-id"] as string}
-            data-domains={analyticsScript.attrs["data-domains"] as string}
-            data-exclude-search="true"
-            data-exclude-hash="true"
-            data-do-not-track="true"
-            strategy="afterInteractive"
-          />
-        )}
-        {/* Umami heatmap recorder (Umami-only, not in the shared package). recorder.js reads
-            only data-website-id, so the Do Not Track and domain checks script.js does are repeated here. */}
-        {recorderConfig && (
-          <Script id="umami-recorder" strategy="afterInteractive">
-            {`(function () {
-              var dnt = navigator.doNotTrack || window.doNotTrack;
-              if (dnt === '1' || dnt === 'yes') return;
-              if (location.hostname !== ${JSON.stringify(recorderConfig.domain)}) return;
-              var s = document.createElement('script');
-              s.src = ${JSON.stringify(recorderConfig.src)};
-              s.defer = true;
-              s.setAttribute('data-website-id', ${JSON.stringify(recorderConfig.websiteId)});
-              document.head.appendChild(s);
-            })();`}
-          </Script>
-        )}
-        <Script
-          id="adsbygoogle-loader"
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2266405283226544"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        {/* Analytics (Umami, self-hosted, via @fullybakedlabs/analytics) and its heatmap recorder.
+            Client-side, so it can skip both under Do Not Track and Global Privacy Control. */}
+        <Analytics />
+        {/* Google AdSense, skipped under Do Not Track and Global Privacy Control. */}
+        <AdSenseLoader />
       </body>
     </html>
   );

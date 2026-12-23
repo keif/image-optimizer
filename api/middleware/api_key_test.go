@@ -72,14 +72,22 @@ func TestAPIKeyMiddleware_BypassRules(t *testing.T) {
 		expectedStatus int
 		description    string
 	}{
-		// POST /api/keys should bypass auth (bootstrap)
+		// POST /api/keys needs a key once an active key exists
 		{
 			name:           "POST /api/keys without auth",
 			method:         "POST",
 			path:           "/api/keys",
 			apiKey:         "",
+			expectedStatus: 401,
+			description:    "POST /api/keys should require authentication once a key exists",
+		},
+		{
+			name:           "POST /api/keys with valid auth",
+			method:         "POST",
+			path:           "/api/keys",
+			apiKey:         validAPIKey,
 			expectedStatus: 200,
-			description:    "POST /api/keys should allow unauthenticated requests for bootstrapping",
+			description:    "POST /api/keys should work with valid API key",
 		},
 		// GET /api/keys should require auth
 		{
@@ -614,4 +622,101 @@ func TestHelperFunctions(t *testing.T) {
 			}
 		}
 	})
+}
+
+// TestAPIKeyMiddleware_BootstrapOnly checks that keys can be created without
+// auth only while no active key exists.
+func TestAPIKeyMiddleware_BootstrapOnly(t *testing.T) {
+	if err := os.Setenv("DB_PATH", ":memory:"); err != nil {
+		t.Fatalf("Failed to set DB_PATH: %v", err)
+	}
+	if err := os.Setenv("API_KEY_AUTH_ENABLED", "true"); err != nil {
+		t.Fatalf("Failed to set API_KEY_AUTH_ENABLED: %v", err)
+	}
+	defer func() { _ = os.Unsetenv("API_KEY_AUTH_ENABLED") }()
+	if err := db.Initialize(); err != nil {
+		t.Fatalf("Failed to initialize test database: %v", err)
+	}
+	defer func() { _ = db.Close() }()
+
+	app := fiber.New()
+	app.Use(RequireAPIKey())
+	app.Post("/api/keys", func(c *fiber.Ctx) error {
+		return c.SendStatus(fiber.StatusCreated)
+	})
+
+	post := func(path, apiKey, origin string) int {
+		t.Helper()
+		req := httptest.NewRequest("POST", path, nil)
+		if apiKey != "" {
+			req.Header.Set("Authorization", "Bearer "+apiKey)
+		}
+		if origin != "" {
+			req.Header.Set("Origin", origin)
+		}
+		resp, err := app.Test(req)
+		if err != nil {
+			t.Fatalf("Request failed: %v", err)
+		}
+		_ = resp.Body.Close()
+		return resp.StatusCode
+	}
+
+	// Empty table: the first key can be created without auth.
+	if got := post("/api/keys", "", ""); got != fiber.StatusCreated {
+		t.Fatalf("empty table: expected 201, got %d", got)
+	}
+
+	key, err := db.CreateAPIKey("first")
+	if err != nil {
+		t.Fatalf("Failed to create API key: %v", err)
+	}
+
+	// An active key exists: creation now needs a key, whatever the path spelling.
+	for _, path := range []string{"/api/keys", "/api/keys/", "/API/KEYS"} {
+		if got := post(path, "", ""); got != fiber.StatusUnauthorized {
+			t.Errorf("active key, %s without auth: expected 401, got %d", path, got)
+		}
+	}
+	if got := post("/api/keys", "sk_not_a_real_key", ""); got != fiber.StatusUnauthorized {
+		t.Errorf("active key, invalid key: expected 401, got %d", got)
+	}
+	if got := post("/api/keys", key.Key, ""); got != fiber.StatusCreated {
+		t.Errorf("active key, valid key: expected 201, got %d", got)
+	}
+
+	// Only revoked keys left: bootstrap opens again so the operator isn't locked out.
+	if err := db.RevokeAPIKey(key.ID); err != nil {
+		t.Fatalf("Failed to revoke API key: %v", err)
+	}
+	if got := post("/api/keys", "", ""); got != fiber.StatusCreated {
+		t.Errorf("only revoked keys: expected 201, got %d", got)
+	}
+}
+
+// TestAPIKeyMiddleware_ForgedOriginWithoutTrustedOrigins checks that, with
+// TRUSTED_ORIGINS unset (as in production), a forged Origin header does not
+// skip the key check on protected routes.
+func TestAPIKeyMiddleware_ForgedOriginWithoutTrustedOrigins(t *testing.T) {
+	_ = os.Unsetenv("TRUSTED_ORIGINS")
+	app, _ := setupTestApp(t)
+	defer func() { _ = db.Close() }()
+
+	for _, tc := range []struct{ method, path string }{
+		{"GET", "/api/keys"},
+		{"POST", "/api/keys"},
+		{"DELETE", "/api/keys/1"},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, nil)
+		req.Header.Set("Origin", "https://sosquishy.io")
+		req.Header.Set("Referer", "https://sosquishy.io/")
+		resp, err := app.Test(req)
+		if err != nil {
+			t.Fatalf("Request failed: %v", err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode != fiber.StatusUnauthorized {
+			t.Errorf("%s %s with forged Origin: expected 401, got %d", tc.method, tc.path, resp.StatusCode)
+		}
+	}
 }

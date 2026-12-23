@@ -28,9 +28,8 @@ type APIKeyConfig struct {
 func GetAPIKeyConfig() APIKeyConfig {
 	// Base bypass rules (always allowed)
 	baseBypassRules := []BypassRule{
-		{Path: "/health", Method: ""},       // Health check endpoint
-		{Path: "/swagger", Method: ""},      // API documentation
-		{Path: "/api/keys", Method: "POST"}, // Bootstrap: create first API key
+		{Path: "/health", Method: ""},  // Health check endpoint
+		{Path: "/swagger", Method: ""}, // API documentation
 	}
 
 	config := APIKeyConfig{
@@ -156,6 +155,17 @@ func isTrustedOrigin(c *fiber.Ctx, trustedOrigins []string) bool {
 	return false
 }
 
+// BootstrapLocalKey is set in fiber Locals when a key-creation request was let
+// through without a key because no active key existed.
+const BootstrapLocalKey = "apiKeyBootstrap"
+
+// isKeyCreation reports whether the request is POST /api/keys. Fiber routes
+// are case-insensitive and ignore a trailing slash, so the match is too.
+func isKeyCreation(c *fiber.Ctx) bool {
+	return c.Method() == fiber.MethodPost &&
+		strings.EqualFold(strings.TrimSuffix(c.Path(), "/"), "/api/keys")
+}
+
 // RequireAPIKey is a middleware that validates API keys
 func RequireAPIKey() fiber.Handler {
 	config := GetAPIKeyConfig()
@@ -163,6 +173,15 @@ func RequireAPIKey() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		// If API key auth is disabled, allow all requests
 		if !config.Enabled {
+			return c.Next()
+		}
+
+		// Bootstrap: allow creating a key without one only while no active
+		// key exists, so the first key can be made on a fresh install.
+		// The handler must create the key with db.CreateFirstAPIKey, which
+		// re-checks atomically, so overlapping requests can't both succeed.
+		if isKeyCreation(c) && !db.HasActiveAPIKey() {
+			c.Locals(BootstrapLocalKey, true)
 			return c.Next()
 		}
 

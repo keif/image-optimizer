@@ -138,7 +138,8 @@ export default function PrivacyPage() {
                 records the page, referring site, browser, operating system, device type, screen size,
                 language, and approximate location (country, region, city). It sets no cookies, uses your IP
                 address only to derive that approximate location and never stores it, and honors your
-                browser&apos;s Do Not Track setting.
+                browser&apos;s Do Not Track and Global Privacy Control settings: if your browser sends either, the
+                analytics script isn&apos;t loaded.
               </li>
               <li>
                 <strong>Anonymous Usage Events:</strong> Umami also records a few anonymous events, such as
@@ -149,12 +150,13 @@ export default function PrivacyPage() {
                 <strong>Heatmaps:</strong> Umami also records how the page is used (clicks, scrolling, mouse
                 movement, and the page layout) so we can see which parts of the site get attention. Everything
                 you type is masked, file names are hidden, and your images are never captured. Recording is
-                skipped when your browser sends Do Not Track.
+                skipped when your browser sends Do Not Track or Global Privacy Control.
               </li>
               <li>
                 <strong>Advertising:</strong> Google AdSense loads on every page to show ads. Google can set
                 cookies and collect information about your visit (such as your IP address and browser details)
-                to serve and measure ads and to prevent fraud. See Third-Party Services below.
+                to serve and measure ads and to prevent fraud. If your browser sends Do Not Track or Global
+                Privacy Control, AdSense isn&apos;t loaded and no ads are shown. See Third-Party Services below.
               </li>
               <li>
                 <strong>Usage Metrics (Aggregated):</strong> Hourly aggregated statistics about service usage:
@@ -209,7 +211,8 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Google AdSense:</strong> Shows ads on every page. Google and its partners can set
-                cookies and use information about your visit to serve and measure ads. Learn more in{' '}
+                cookies and use information about your visit to serve and measure ads. It isn&apos;t loaded when your
+                browser sends Do Not Track or Global Privacy Control. Learn more in{' '}
                 <a
                   href="https://policies.google.com/technologies/partner-sites"
                   target="_blank"

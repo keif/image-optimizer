@@ -14,7 +14,7 @@ This document tracks security features, vulnerabilities, mitigations, and ongoin
 ### Defense Layers
 
 1. **API Key Authentication** - Cryptographically secure 32-byte keys
-2. **Origin-Based Bypass** - Trusted domain validation for frontend access
+2. **Origin-Based Bypass** - Optional, for local development only (Origin headers can be forged)
 3. **Rate Limiting** - Per-IP sliding window (100 req/min default)
 4. **SSRF Protection** - Private IP blocking, domain whitelist
 5. **Input Validation** - Comprehensive parameter sanitization
@@ -179,8 +179,8 @@ This document tracks security features, vulnerabilities, mitigations, and ongoin
 ```bash
 # Authentication
 API_KEY_AUTH_ENABLED=true
-PUBLIC_OPTIMIZATION_ENABLED=false
-TRUSTED_ORIGINS=https://sosquishy.io,https://www.sosquishy.io
+PUBLIC_OPTIMIZATION_ENABLED=true   # Public image routes, rate limited
+TRUSTED_ORIGINS=                   # Empty: Origin headers can be forged
 
 # Rate Limiting
 RATE_LIMIT_ENABLED=true
@@ -265,12 +265,12 @@ cd api && go test ./... -v
 curl -H "Authorization: Bearer invalid_key" https://api.sosquishy.io/optimize
 # Expected: 401 Unauthorized
 
-# 3. Test origin-based bypass
-curl -H "Origin: https://sosquishy.io" https://api.sosquishy.io/optimize
-# Expected: Works without API key
+# 3. Test that a forged Origin does not skip the key check
+curl -H "Origin: https://sosquishy.io" https://api.sosquishy.io/api/keys
+# Expected: 401 Unauthorized
 
-# 4. Test untrusted origin
-curl -H "Origin: https://evil.com" https://api.sosquishy.io/optimize
+# 4. Test that key creation needs a key once one exists
+curl -X POST -H "Content-Type: application/json" -d '{"name":"x"}' https://api.sosquishy.io/api/keys
 # Expected: 401 Unauthorized
 
 # 5. Test rate limiting

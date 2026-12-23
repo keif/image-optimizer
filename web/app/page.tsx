@@ -243,9 +243,7 @@ export default function Home() {
       </div>
 
       {/* AdSense slot below the optimizer tool */}
-      <div className="mt-12 max-w-3xl mx-auto">
-        <AdSlot slot={ADSENSE_SLOTS.homepageBottom} />
-      </div>
+      <AdSlot slot={ADSENSE_SLOTS.homepageBottom} className="mt-12 max-w-3xl mx-auto" />
     </div>
   );
 }

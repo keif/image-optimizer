@@ -120,6 +120,7 @@ Environment variables drive behavior (see `.env.example`). Key options:
 - `PORT` – API port (default `8080`)
 - `DB_PATH` – SQLite location (`./data/api_keys.db` default)
 - `RATE_LIMIT_ENABLED`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW`
+- `TRUSTED_PROXIES` – CSV of reverse proxy IPs/CIDRs whose `X-Forwarded-For` is used as the client address (default: none)
 - `API_KEY_AUTH_ENABLED` + `PUBLIC_OPTIMIZATION_ENABLED`
 - `METRICS_ENABLED`
 - `ALLOWED_DOMAINS` – CSV of allowed hosts for remote fetches

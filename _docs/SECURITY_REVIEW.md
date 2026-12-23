@@ -42,7 +42,7 @@ This security review examines the Image Optimizer API for common vulnerabilities
 
 - **Cryptographically secure API keys**: 32-byte random keys generated with `crypto/rand`
 - **Key format**: `sk_` prefix + 64 hex characters (256-bit entropy)
-- **Method-specific bypass rules**: Only POST `/api/keys` allows unauthenticated access for bootstrapping
+- **Bootstrap-only key creation**: POST `/api/keys` works without a key only while no active key exists
 - **Revocation support**: Keys can be revoked with audit trail (`revoked_at` timestamp)
 - **No key disclosure**: `ListAPIKeys()` excludes actual key values (api_keys.go:99)
 
@@ -68,11 +68,11 @@ This security review examines the Image Optimizer API for common vulnerabilities
 | `/swagger/*` | ALL | ❌ No | API documentation |
 | `/optimize` | ALL | ❌ No | Public web UI access |
 | `/batch-optimize` | ALL | ❌ No | Public web UI access |
-| `/api/keys` | POST | ❌ No | Bootstrap (first key) |
+| `/api/keys` | POST | ✅ **Yes**, once a key exists | Bootstrap (first key only) |
 | `/api/keys` | GET | ✅ **Yes** | List keys (protected) |
 | `/api/keys/:id` | DELETE | ✅ **Yes** | Revoke key (protected) |
 
-**Recommendation:** Consider implementing bootstrap-only mode (only allow first key creation without auth).
+Bootstrap-only mode is implemented: key creation needs a key once an active one exists.
 
 ---
 
