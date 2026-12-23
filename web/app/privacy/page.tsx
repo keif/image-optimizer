@@ -155,7 +155,8 @@ export default function PrivacyPage() {
               <li>
                 <strong>Advertising:</strong> Google AdSense loads on every page to show ads. Google can set
                 cookies and collect information about your visit (such as your IP address and browser details)
-                to serve and measure ads and to prevent fraud. See Third-Party Services below.
+                to serve and measure ads and to prevent fraud. If your browser sends Do Not Track or Global
+                Privacy Control, AdSense isn&apos;t loaded and no ads are shown. See Third-Party Services below.
               </li>
               <li>
                 <strong>Usage Metrics (Aggregated):</strong> Hourly aggregated statistics about service usage:
@@ -207,7 +208,8 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Google AdSense:</strong> Shows ads on every page. Google and its partners can set
-                cookies and use information about your visit to serve and measure ads. Learn more in{' '}
+                cookies and use information about your visit to serve and measure ads. It isn&apos;t loaded when your
+                browser sends Do Not Track or Global Privacy Control. Learn more in{' '}
                 <a
                   href="https://policies.google.com/technologies/partner-sites"
                   target="_blank"
