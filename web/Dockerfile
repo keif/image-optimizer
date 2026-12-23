@@ -9,8 +9,14 @@ WORKDIR /app
 
 # Copy package files
 COPY package.json pnpm-lock.yaml* ./
-# The read-only token comes from a build secret, so it never reaches an image layer
-RUN --mount=type=secret,id=analytics_token sh -c 'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.https://x-access-token:$(cat /run/secrets/analytics_token)@github.com/.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/" pnpm install --frozen-lockfile'
+# The read-only token comes from a build secret, so it never reaches an image layer.
+# SSH forms are rewritten too, because Dependabot writes the lockfile's git URL as SSH.
+RUN --mount=type=secret,id=analytics_token sh -c 'U="url.https://x-access-token:$(cat /run/secrets/analytics_token)@github.com/.insteadOf"; \
+    GIT_CONFIG_COUNT=3 \
+    GIT_CONFIG_KEY_0="$U" GIT_CONFIG_VALUE_0="https://github.com/" \
+    GIT_CONFIG_KEY_1="$U" GIT_CONFIG_VALUE_1="git@github.com:" \
+    GIT_CONFIG_KEY_2="$U" GIT_CONFIG_VALUE_2="ssh://git@github.com/" \
+    pnpm install --frozen-lockfile'
 
 # Builder stage
 FROM node:26-alpine AS builder
