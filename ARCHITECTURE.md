@@ -229,8 +229,9 @@ RATE_LIMIT_WINDOW=1m
 
 ### Privacy-First Architecture
 
-- In-memory processing with no disk persistence
-- No cookies of our own; anonymous page views and events via self-hosted Umami through the shared `@fullybakedlabs/analytics` package (no IPs stored)
+- Images are never kept: processing is in memory, and uploads over 16 MB may use temp files that are removed when the request ends
+- No cookies of our own; anonymous page views, events and heatmaps via self-hosted Umami (no IPs stored in Umami)
+- Google AdSense loads on every page and may set its own cookies; ads and analytics are both skipped under Do Not Track and Global Privacy Control
 - No optimization history—fully stateless
 - GDPR-friendly by design
 - Open source for transparency and audits
@@ -467,9 +468,9 @@ imgopt --config optimize.json
 
 ### Data Privacy
 
-- **No persistent storage**: All processing in-memory
-- **No logging of images**: Zero data retention
-- **No user tracking**: Cookie-free, self-hosted Umami analytics only
+- **No persistent image storage**: Images are removed when the request ends
+- **No logging of images**: Image contents are never logged; request logs do include IP addresses
+- **Analytics and ads**: Cookie-free, self-hosted Umami analytics and heatmaps, plus Google AdSense, which may set cookies
 - **Temporary processing**: Files discarded after response
 
 ### Input Validation
@@ -675,7 +676,7 @@ git push origin v0.1.1
 - **Structured**: JSON logs
 - **Levels**: Debug, Info, Warn, Error
 - **Context**: Request ID, user agent
-- **No PII**: Privacy-preserving
+- **Contains IP addresses**: Access logs record client IPs, and security warnings can also record file names or URLs
 
 ## Future Enhancements
 

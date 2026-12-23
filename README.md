@@ -23,7 +23,7 @@ An API-first image optimization service built with Go + Fiber, a Next.js web UI,
 - **Batch Processing**: Optimize multiple images in a single API request
 - **Spritesheet Packer**: Pack sprites via MaxRects with smart/optimal/preserve modes
 - **Interactive Before/After Comparison**: Visual slider to compare original vs optimized images
-- **Privacy First**: No server storage, in-memory processing only, zero tracking
+- **Privacy First**: Images are deleted once the request finishes. The hosted site uses cookie-free Umami analytics, and the web app shows Google AdSense ads, which may set cookies
 - **RESTful API**: Clean HTTP endpoints with OpenAPI/Swagger docs
 - **API Key Authentication**: SQLite-backed key management + rate limiting
 - **Usage Metrics & Analytics**: Hourly aggregates with retention + cleanup tooling
