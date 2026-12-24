@@ -2,21 +2,296 @@
 
 @config '../tailwind.config.ts';
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+/* Design tokens. DESIGN.md is the source of truth. */
+@theme {
+  /* The same in light and dark mode */
+  --color-cream: #fffaf3;
+  --color-mint: #88e6b8;
+  --color-mint-700: #4cc88a;
+  --color-peach: #ffc4a3;
+  --color-peach-700: #e5a385;
+  --color-ink: #2a2f3a;
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+  /* Switched for dark mode below */
+  --color-page: #fffaf3;
+  --color-panel: #fff4e6;
+  --color-raised: #ffffff;
+  --color-fg: #2a2f3a;
+  --color-muted: #6b7080;
+  --color-line: #e6dccd;
+  --color-line-strong: #968a78;
+  --color-good: #146b45;
+  --color-bad: #a63d2f;
+  --color-bad-bg: #fde9e4;
+
+  --shadow-signature: 0 2px 0 rgb(42 47 58 / 0.08), 0 12px 32px -10px rgb(76 200 138 / 0.28);
+  --shadow-quiet: 0 2px 0 rgb(42 47 58 / 0.07);
+
+  --radius-control: 14px;
+  --radius-panel: 20px;
+  --radius-zone: 28px;
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --ease-squish: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 720px and 960px, the two breakpoints in DESIGN.md */
+  --breakpoint-tab: 45rem;
+  --breakpoint-desk: 60rem;
+
+  --animate-squash: squash 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+  @keyframes squash {
+    0%, 100% { transform: scale(1, 1); }
+    45% { transform: scale(1.14, 0.8); }
+    70% { transform: scale(0.96, 1.05); }
+  }
+}
+
 @layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-page: #20242d;
+      --color-panel: #2a2f3a;
+      --color-raised: #313744;
+      --color-fg: #fff4e6;
+      --color-muted: #b9bfcc;
+      --color-line: #3d4452;
+      --color-line-strong: #7d8696;
+      --color-good: #88e6b8;
+      --color-bad: #ffaaa0;
+      --color-bad-bg: #3a2b2d;
+      --shadow-signature: 0 2px 0 rgb(0 0 0 / 0.35), 0 14px 32px -12px rgb(0 0 0 / 0.5);
+      --shadow-quiet: 0 2px 0 rgb(0 0 0 / 0.3);
+    }
+  }
+
+  /* Tailwind 4 defaults borders to currentcolor */
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--color-line);
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-fg);
+    line-height: 1.6;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-fg);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1160px;
+    margin-inline: auto;
+    padding-inline: 18px;
+
+    @media (width >= 45rem) {
+      padding-inline: 32px;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    transition: transform 120ms var(--ease-squish), background-color 120ms, border-color 120ms;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .btn-primary {
+    background: var(--color-mint);
+    color: var(--color-ink);
+    box-shadow: 0 3px 0 var(--color-mint-700);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-mint-700);
+  }
+
+  /* Ink on cream in light mode, cream on night in dark mode */
+  .btn-ink {
+    background: var(--color-fg);
+    color: var(--color-page);
+    box-shadow: var(--shadow-quiet);
+  }
+
+  .btn-ghost {
+    border-color: var(--color-line-strong);
+    color: var(--color-fg);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-fg);
+  }
+
+  .btn-sm {
+    padding: 7px 14px;
+    font-size: 15px;
+  }
+
+  .text-link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-mint-700);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-raised);
+    color: var(--color-fg);
+    font-size: 16px; /* smaller makes iOS zoom in on focus */
+    font-weight: 500;
+  }
+
+  .toggle {
+    padding: 8px 9px;
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: 12px;
+    background: var(--color-raised);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .toggle[aria-pressed='true'] {
+    border-color: var(--color-fg);
+    background: var(--color-fg);
+    color: var(--color-page);
+  }
+
+  .note {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--color-panel);
+    font-size: 15px;
+  }
+
+  .checkerboard {
+    background: repeating-conic-gradient(var(--color-panel) 0 25%, var(--color-page) 0 50%) 0 0 / 20px 20px;
+  }
+
+  /* The two-colour block behind one word of the headline. Once per page. */
+  .highlight {
+    position: relative;
+    white-space: nowrap;
+  }
+  .highlight::before {
+    content: '';
+    position: absolute;
+    inset: 12% -6px 2% -8px;
+    z-index: -1;
+    border-radius: 14px;
+    background: linear-gradient(var(--color-mint) 50%, var(--color-peach) 50%);
+    transform: rotate(-1.5deg);
+  }
+
+  /* Keeps the main action within thumb reach on phones, with room for it below the footer */
+  body:has(.action-bar) {
+    @media (width < 45rem) {
+      padding-bottom: 90px;
+    }
+  }
+  .action-bar {
+    @media (width < 45rem) {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 20;
+      padding: 12px 18px max(16px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--color-line);
+      background: var(--color-page);
+    }
+  }
+
+  /*
+    Before/after slider: a native range input with the blob as its thumb. A range
+    thumb stops half its width short of each end, so the input overhangs by 27px
+    on both sides to keep the thumb centred on the split line. Only the thumb takes
+    pointer events, so the rest of the image can still be scrolled when zoomed in.
+  */
+  .compare-range {
+    appearance: none;
+    position: sticky;
+    top: calc(50% - 22px);
+    display: block;
+    width: calc(100% + 54px);
+    height: 44px;
+    margin: 0 -27px;
+    background: none;
+    pointer-events: none;
+    outline: none;
+  }
+  .compare-range::-webkit-slider-runnable-track {
+    height: 44px;
+    background: none;
+  }
+  .compare-range::-moz-range-track {
+    height: 44px;
+    background: none;
+  }
+  .compare-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 54px;
+    height: 44px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--color-peach) var(--blob-eyes) center / 22px 11px no-repeat;
+    box-shadow: 0 3px 0 var(--color-peach-700);
+    cursor: ew-resize;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .compare-range::-moz-range-thumb {
+    width: 54px;
+    height: 44px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--color-peach) var(--blob-eyes) center / 22px 11px no-repeat;
+    box-shadow: 0 3px 0 var(--color-peach-700);
+    cursor: ew-resize;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .compare-range:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .compare-range:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .compare-range {
+    --blob-eyes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 11'%3E%3Crect width='7' height='11' rx='3.5' fill='%232a2f3a'/%3E%3Crect x='15' width='7' height='11' rx='3.5' fill='%232a2f3a'/%3E%3C/svg%3E");
   }
 }
 
@@ -26,29 +301,6 @@
 
 @utility animate-float {
   animation: float 3s ease-in-out infinite;
-}
-
-@layer utilities {
-  :root {
-    --background: #ffffff;
-    --foreground: #171717;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --background: #0a0a0a;
-      --foreground: #ededed;
-    }
-  }
-
-  body {
-    color: var(--foreground);
-    background: var(--background);
-    font-family:
-      -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-      sans-serif;
-  }
 }
 
 @layer utilities {

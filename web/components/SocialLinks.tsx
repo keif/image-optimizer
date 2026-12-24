@@ -1,26 +1,3 @@
-interface SocialLinksProps {
-  /**
-   * Size of the icons in pixels
-   */
-  size?: number;
-  /**
-   * Show labels alongside icons
-   */
-  showLabels?: boolean;
-  /**
-   * Layout direction
-   */
-  direction?: 'horizontal' | 'vertical';
-  /**
-   * Custom className for container
-   */
-  className?: string;
-  /**
-   * Icon color/style variant
-   */
-  variant?: 'default' | 'footer' | 'colorful';
-}
-
 // Brand SVG icons (lucide-react dropped brand icons in v1)
 type IconProps = { size?: number };
 
@@ -61,78 +38,32 @@ const socialLinks = [
     name: 'Facebook',
     url: 'https://www.facebook.com/SoSquishy.io/',
     icon: FacebookIcon,
-    color: 'hover:text-blue-600',
-    bgColor: 'from-blue-600 to-blue-700',
   },
   {
     name: 'X (Twitter)',
     url: 'https://x.com/SoSquishyIO',
     icon: XIcon,
-    color: 'hover:text-gray-900 dark:hover:text-gray-100',
-    bgColor: 'from-gray-800 to-gray-900',
   },
   {
     name: 'Bluesky',
     url: 'https://bsky.app/profile/sosquishy.bsky.social',
     icon: BlueskyIcon,
-    color: 'hover:text-sky-600',
-    bgColor: 'from-sky-500 to-sky-600',
   },
   {
     name: 'Instagram',
     url: 'https://instagram.com/sosquishyio',
     icon: InstagramIcon,
-    color: 'hover:text-pink-600',
-    bgColor: 'from-pink-500 via-purple-500 to-orange-500',
   },
 ];
 
-export default function SocialLinks({
-  size = 20,
-  showLabels = false,
-  direction = 'horizontal',
-  className = '',
-  variant = 'default',
-}: SocialLinksProps) {
-  const containerClass = direction === 'horizontal'
-    ? 'flex items-center gap-4'
-    : 'flex flex-col gap-3';
-
-  const getIconClass = () => {
-    switch (variant) {
-      case 'footer':
-        return 'text-gray-600 dark:text-gray-400 transition-colors';
-      case 'colorful':
-        return 'transition-colors';
-      default:
-        return 'text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 transition-colors';
-    }
-  };
-
+export default function SocialLinks({ size = 20, className = '' }: { size?: number; className?: string }) {
   return (
-    <div className={`${containerClass} ${className}`}>
-      {socialLinks.map((social) => {
-        const Icon = social.icon;
-        return (
-          <a
-            key={social.name}
-            href={social.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`flex items-center gap-2 ${getIconClass()} ${variant === 'colorful' ? social.color : ''}`}
-            aria-label={social.name}
-            title={social.name}
-          >
-            <Icon size={size} />
-            {showLabels && (
-              <span className="text-sm font-medium">{social.name}</span>
-            )}
-          </a>
-        );
-      })}
+    <div className={`flex items-center gap-4 ${className}`}>
+      {socialLinks.map(({ name, url, icon: Icon }) => (
+        <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
+          <Icon size={size} />
+        </a>
+      ))}
     </div>
   );
 }
-
-// Export social links data for use in other components
-export { socialLinks };
