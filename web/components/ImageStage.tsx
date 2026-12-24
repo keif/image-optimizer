@@ -3,13 +3,9 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Blob from './Blob';
+import type { Dimensions } from '@/lib/result';
 
 const ZOOM = 3;
-
-export interface Dimensions {
-  width: number;
-  height: number;
-}
 
 interface ImageStageProps {
   originalUrl: string;
@@ -17,6 +13,8 @@ interface ImageStageProps {
   squishedUrl?: string;
   dimensions: Dimensions | null;
   onDimensions: (dimensions: Dimensions) => void;
+  squishedDimensions?: Dimensions;
+  onSquishedDimensions: (dimensions: Dimensions) => void;
   working?: boolean;
   failed?: boolean;
 }
@@ -27,6 +25,8 @@ export default function ImageStage({
   squishedUrl,
   dimensions,
   onDimensions,
+  squishedDimensions,
+  onSquishedDimensions,
   working,
   failed,
 }: ImageStageProps) {
@@ -55,11 +55,18 @@ export default function ImageStage({
     );
   }
 
-  const { width, height } = dimensions ?? { width: 4, height: 3 };
+  // A resize can pad the result to a new shape, with the original centred inside it. Fitting
+  // both images into the result's shape keeps them lined up.
+  const shape = (comparing && squishedDimensions) || dimensions || { width: 4, height: 3 };
+  const shapeRatio = shape.width / shape.height;
   // Long screenshots and thin banners are letterboxed, so the labels and handle still fit.
-  const ratio = Math.min(Math.max(width / height, 0.5), 3);
+  const ratio = Math.min(Math.max(shapeRatio, 0.5), 3);
+  // The letterbox, as padding on each image. Percentages are of the frame's width.
+  const padX = Math.max(0, 1 - shapeRatio / ratio) * 50;
+  const padY = (Math.max(0, 1 - ratio / shapeRatio) * 50) / ratio;
+  const padding = `${padY}% ${padX}%`;
   // Fits the column and 70% of the screen height, without blowing small images up past 320px.
-  const frameWidth = `min(100%, ${70 * ratio}vh${dimensions ? `, ${Math.max(width, 320)}px` : ''})`;
+  const frameWidth = `min(100%, ${70 * ratio}vh${dimensions ? `, ${Math.max(dimensions.width, 320)}px` : ''})`;
   const tag = 'pointer-events-none absolute top-3.5 z-10 rounded-lg bg-ink/78 px-2.5 py-1 text-xs font-bold text-cream';
 
   return (
@@ -76,7 +83,7 @@ export default function ImageStage({
             src={originalUrl}
             alt="Original"
             className="rr-block absolute inset-0 size-full object-contain"
-            style={comparing ? { clipPath: `inset(0 ${100 - split}% 0 0)` } : undefined}
+            style={{ padding, clipPath: comparing ? `inset(0 ${100 - split}% 0 0)` : undefined }}
             onLoad={(e) =>
               onDimensions({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })
             }
@@ -87,7 +94,10 @@ export default function ImageStage({
                 src={squishedUrl}
                 alt="Squished"
                 className="rr-block absolute inset-0 size-full object-contain"
-                style={{ clipPath: `inset(0 0 0 ${split}%)` }}
+                style={{ padding, clipPath: `inset(0 0 0 ${split}%)` }}
+                onLoad={(e) =>
+                  onSquishedDimensions({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })
+                }
               />
               <div
                 className="absolute inset-y-0 -ml-[1.5px] w-[3px] bg-cream shadow-[0_0_0_1px_rgb(42_47_58/0.25)]"
