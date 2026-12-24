@@ -1,0 +1,103 @@
+import type { OptimizationOptions } from './types';
+
+/** API request limit (20 MB), less a little room for the multipart form around the file. */
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024 - 4096;
+
+const LABELS: Record<string, string> = { jpeg: 'JPEG', jpg: 'JPEG', png: 'PNG', webp: 'WebP', gif: 'GIF', avif: 'AVIF' };
+
+/** "webp" -> "WebP". Unknown formats are upper-cased. */
+export function formatName(format: string): string {
+  return LABELS[format.toLowerCase()] ?? format.toUpperCase();
+}
+
+/** 1536 -> "1.5 KB". */
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 bytes';
+  if (bytes < 1024) return `${Math.round(bytes)} bytes`;
+  const kb = bytes / 1024;
+  if (kb < 10) return `${kb.toFixed(1)} KB`;
+  if (Math.round(kb) < 1024) return `${Math.round(kb)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
+}
+
+export interface SizeChange {
+  kind: 'smaller' | 'larger' | 'same';
+  /** New size as a share of the original. 1 means unchanged. */
+  ratio: number;
+  /** "77% smaller", "28% larger" or "Same size". */
+  label: string;
+}
+
+/** Compares the two file sizes, never calling a bigger file an improvement. */
+export function sizeChange(originalSize: number, optimizedSize: number): SizeChange {
+  if (!(originalSize > 0) || originalSize === optimizedSize) {
+    return { kind: 'same', ratio: 1, label: 'Same size' };
+  }
+  const ratio = optimizedSize / originalSize;
+  const kind = ratio < 1 ? 'smaller' : 'larger';
+  const pct = Math.round(Math.abs(1 - ratio) * 100);
+  return { kind, ratio, label: `${pct < 1 ? 'Under 1' : pct}% ${kind}` };
+}
+
+export interface Fix {
+  label: string;
+  reason: string;
+  options: OptimizationOptions;
+}
+
+/** One concrete setting to change when the result isn't much smaller, or null when nothing obvious is left. */
+export function suggestFix(
+  options: OptimizationOptions,
+  result: { format: string; width: number },
+  originalWidth?: number
+): Fix | null {
+  const format = formatName(result.format);
+  const quality = options.quality ?? 80;
+  const usesQuality = ['JPEG', 'WebP', 'AVIF'].includes(format);
+
+  if (options.losslessMode || options.lossless) {
+    return {
+      label: 'Turn off lossless',
+      reason: 'Lossless keeps every pixel, and that takes room.',
+      options: { ...options, losslessMode: false, lossless: false },
+    };
+  }
+  if (originalWidth && result.width > originalWidth) {
+    return {
+      label: 'Use the original size',
+      reason: 'You made the image bigger, so there are more pixels to store.',
+      options: { ...options, width: undefined, height: undefined },
+    };
+  }
+  if (usesQuality && quality > 80) {
+    return {
+      label: 'Try quality 80',
+      reason: `Quality ${quality} keeps detail most people can't see.`,
+      options: { ...options, quality: 80 },
+    };
+  }
+  if (format !== 'WebP' && format !== 'AVIF') {
+    return {
+      label: 'Try WebP',
+      reason: `WebP files are usually smaller than ${format}.`,
+      options: { ...options, format: 'webp' },
+    };
+  }
+  if (quality > 60) {
+    return {
+      label: 'Try quality 60',
+      reason: 'A lower quality trades a little detail for a smaller file.',
+      options: { ...options, quality: 60 },
+    };
+  }
+  return null;
+}
+
+/** Turns a failed request into a sentence worth reading. */
+export function describeError(err: unknown): string {
+  // fetch() rejects with TypeError when it can't connect, and .json() with
+  // SyntaxError when a proxy answers in HTML.
+  if (err instanceof TypeError || err instanceof SyntaxError) return "We couldn't get an answer from the server.";
+  if (!(err instanceof Error) || !err.message) return 'Something went wrong on our side.';
+  return /[.!?]$/.test(err.message) ? err.message : `${err.message}.`;
+}

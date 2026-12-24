@@ -2,7 +2,7 @@
 
 The visual and voice direction for sosquishy.io and any companion surfaces (CLI website, docs, marketing).
 
-Canonical reference: `~/.gstack/projects/keif-image-optimizer/designs/design-system-20261217/preview.html` (2026-12-17). It replaces the June 2026 homepage mockup, which covered only the empty homepage. Where the two differ, this file wins: the preview still shows an older upload limit and privacy line.
+Canonical reference: `~/.gstack/projects/keif-image-optimizer/designs/design-system-20261217/preview.html` (2026-12-17). It replaces the June 2026 homepage mockup, which covered only the empty homepage. Where the two differ, this file wins: the preview still shows an older upload limit, privacy line and paler input borders.
 
 ## Voice
 
@@ -38,7 +38,7 @@ peach-700     #e5a385   blob shade
 ink           #2a2f3a   all primary text, secondary buttons, selected toggles
 ink-soft      #6b7080   secondary text (4.8:1 on cream)
 line          #e6dccd   hairlines, card borders
-line-strong   #cfc3b1   input and ghost-button borders
+line-strong   #968a78   input, toggle and ghost-button borders (3.1:1 or better on every ground)
 good          #146b45   savings text ("77% smaller"), 6.3:1 on cream
 bad           #a63d2f   growth and error text, 6.1:1 on cream
 bad-bg        #fde9e4   error note background
@@ -53,7 +53,7 @@ raised        #313744   drop zone, inputs
 text          #fff4e6   primary text (13.6:1 on night)
 text-muted    #b9bfcc   secondary text
 line          #3d4452
-line-strong   #555d6b
+line-strong   #7d8696   (3.2:1 or better on every ground)
 good          #88e6b8
 bad           #ffaaa0
 bad-bg        #3a2b2d
@@ -128,7 +128,7 @@ These details make Squish feel hand-placed. Lose them and it flattens into anoth
    - **Logo mark** next to the DM Sans 800 wordmark.
    - **Drop zone companion**, leaning on the bottom-left corner, rotated `6deg`.
    - **Compare handle** on before/after images: a 54×44 peach pill with just the two eyes, dragged or moved with the arrow keys.
-   - **Size meter.** A dashed mint-700 outline of the blob shows the original file at full size. The peach blob inside is scaled by `sqrt(newSize / originalSize)` from its bottom edge, so its *area* matches the new file's share of the original. When the file grew, the blob overflows the outline.
+   - **Size meter.** A dashed mint-700 outline of the blob shows the original file at full size. The peach blob inside is scaled by `sqrt(newSize / originalSize)` from its bottom edge, so its *area* matches the new file's share of the original. When the file grew, the blob overflows the outline; past 15% wider the outline shrinks instead, so the blob never covers the figures beside it.
    - **Working state**, squashing on the image while the request runs.
    - **Error state**, flattened with its eyes half-closed.
 
@@ -141,8 +141,9 @@ The blob SVG (34×30) rotated `-3deg`, then "Squish" in DM Sans 800, 22px, track
 ### Buttons
 
 - **Primary (mint):** mint background, ink text, 14px radius, `0 3px 0 mint-700` press shadow, `padding: 14px 22px`, 16px 700. Hover: mint-700 background. Active: `translateY(1px)`. One per screen: the action that finishes the job ("Download WebP", "Pack 24 sprites", "Try again").
-- **Ink:** ink background, cream text, quiet shadow. For starting things ("Choose an image") and committing despite a warning ("Download anyway").
+- **Ink:** ink background, cream text, quiet shadow. In dark mode it flips to a cream background with night text. For starting things ("Choose an image") and committing despite a warning ("Download anyway").
 - **Ghost:** transparent, 2px line-strong border, ink text; border turns ink on hover. For alternatives ("Keep my original", "Source on GitHub").
+- **Focus:** every control gets a 3px outline, 3px away, in ink (cream in dark mode). The compare handle uses ink in both modes because it sits on the image.
 - **Disabled:** 45% opacity, no shadow, and the label says what's happening ("Squishing…").
 
 ### Nav
@@ -165,7 +166,7 @@ The hero element on the empty state. White (raised) background, 3px dashed mint-
 
 ### Format and option toggles
 
-Single-choice options (output format on the image tool) are a row of toggle buttons: 12px radius, 1.5px line-strong border, white background; the selected one is ink with cream text. Expose them with `aria-pressed`. Multiple-choice options (sprite export formats) stay as checkboxes, grouped under small ink-soft headings.
+Single-choice options (output format on the image tool) are a row of toggle buttons: 12px radius, `padding: 8px 9px` so all six formats fit the 360px rail, 1.5px line-strong border, white background; the selected one is ink with cream text. Expose them with `aria-pressed`. Multiple-choice options (sprite export formats) stay as checkboxes, grouped under small ink-soft headings.
 
 ### Inputs
 
@@ -173,7 +174,7 @@ White (raised) background, 1.5px line-strong border, 14px radius, `padding: 11px
 
 ### Image stage and compare
 
-The image sits on a checkerboard (cream-100 / cream, 20px) so transparency is visible, with a 20px radius and 1px line border. Before and after are layered; the after image is clipped from the split point, and the blob handle sits on a 3px cream divider. Small ink labels (78% opacity, cream text, 8px radius) mark each side.
+The image sits on a checkerboard (cream-100 / cream, 20px) so transparency is visible, with a 20px radius and 1px line border. Before and after are layered; the after image is clipped from the split point, and the blob handle sits on a 3px cream divider. Small ink labels (78% opacity, cream text, 8px radius) mark each side, and a matching "Zoom in" button enlarges the image 3x to scroll around.
 
 ### Result panel
 
@@ -199,7 +200,7 @@ One line after a successful download ("Saved you 1.4 MB. Want to buy the blob a 
 
 - **Container:** max-width `1160px`, centered, 32px side padding (18px below 720px).
 - **Image tool, empty:** two columns at `0.85fr 1.15fr` (headline and privacy line left, drop zone right), vertically centred. Settings are hidden until there's an image.
-- **Image tool, with an image:** `1fr 360px`, image left, result and settings right.
+- **Image tool, with an image:** `1fr 360px`, image left, result and settings right. Choosing an image squishes it straight away; changing a setting enables "Squish again".
 - **Sprite tool:** `1fr 340px`.
 - **Articles:** `680px 260px` with a 64px gap.
 - **Breakpoints:** at ≤960px every two-column layout stacks. At ≤720px the nav collapses, the drop zone straightens and article thumbnails hide.
@@ -215,18 +216,25 @@ Light and dark, both designed (tokens above). Follow `prefers-color-scheme` by d
 
 ## Implementation Notes
 
-The web app uses Tailwind 4. Define the tokens once as CSS variables, switch them for dark mode, and expose them to Tailwind with `@theme`:
+The web app uses Tailwind 4. The tokens live in `web/app/globals.css` as a Tailwind `@theme` block, with the dark values switched in one `prefers-color-scheme` query. Use the role names (`bg-page`, `text-fg`), which need no `dark:` variants:
 
 ```css
 @theme {
+  /* the same in both modes */
   --color-cream: #fffaf3;
-  --color-cream-100: #fff4e6;
   --color-mint: #88e6b8;
   --color-mint-700: #4cc88a;
   --color-peach: #ffc4a3;
   --color-peach-700: #e5a385;
   --color-ink: #2a2f3a;
-  --color-ink-soft: #6b7080;
+  /* switched in dark mode, so named by role */
+  --color-page: #fffaf3;
+  --color-panel: #fff4e6;
+  --color-raised: #ffffff;
+  --color-fg: #2a2f3a;
+  --color-muted: #6b7080;
+  --color-line: #e6dccd;
+  --color-line-strong: #968a78;
   --color-good: #146b45;
   --color-bad: #a63d2f;
   --radius-control: 14px;
