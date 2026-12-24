@@ -174,7 +174,7 @@ White (raised) background, 1.5px line-strong border, 14px radius, `padding: 11px
 
 ### Image stage and compare
 
-The image sits on a checkerboard (cream-100 / cream, 20px) so transparency is visible, with a 20px radius and 1px line border. Before and after are layered; the after image is clipped from the split point, and the blob handle sits on a 3px cream divider. Small ink labels (78% opacity, cream text, 8px radius) mark each side, and a matching "Zoom in" button enlarges the image 3x to scroll around.
+The image sits on a checkerboard (cream-100 / cream, 20px) so transparency is visible, with a 20px radius and 1px line border. The frame follows the image's shape between 1:2 and 3:1, and letterboxes anything longer. Before and after are layered; the after image is clipped from the split point, and the blob handle sits on a 3px cream divider. Small ink labels (78% opacity, cream text, 8px radius) mark each side, and a matching "Zoom in" button enlarges the image 3x to scroll around.
 
 ### Result panel
 

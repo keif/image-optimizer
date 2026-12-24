@@ -68,6 +68,12 @@ export default function Home() {
     squish(file, options);
   };
 
+  const restoreLastResult = () => {
+    if (!squished) return;
+    setOptions(squished.options);
+    setError('');
+  };
+
   const handleReset = () => {
     if (image) URL.revokeObjectURL(image.url);
     if (squished) URL.revokeObjectURL(squished.url);
@@ -101,6 +107,22 @@ export default function Home() {
   const hasImage = image !== null;
   useEffect(() => {
     if (hasImage) window.scrollTo(0, 0);
+  }, [hasImage]);
+
+  // Without the drop zone, a stray file drop would make the browser leave the page and lose the result.
+  useEffect(() => {
+    if (!hasImage) return;
+    const blockDrop = (e: DragEvent) => {
+      if (!e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'none';
+    };
+    window.addEventListener('dragover', blockDrop);
+    window.addEventListener('drop', blockDrop);
+    return () => {
+      window.removeEventListener('dragover', blockDrop);
+      window.removeEventListener('drop', blockDrop);
+    };
   }, [hasImage]);
 
   const showResult = squished && !working && !error;
@@ -172,6 +194,14 @@ export default function Home() {
               <div role="alert" className="note bg-bad-bg">
                 <strong className="block">We couldn&apos;t squish this one.</strong>
                 <span className="rr-mask">{error}</span> Your image and settings are still here, so you can try again.
+                {squished && (
+                  <>
+                    {' '}
+                    <button type="button" onClick={restoreLastResult} className="text-link font-semibold">
+                      Go back to your last result
+                    </button>
+                  </>
+                )}
               </div>
             )}
 

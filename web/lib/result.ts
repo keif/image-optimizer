@@ -55,14 +55,16 @@ export function suggestFix(
   const quality = options.quality ?? 80;
   const usesQuality = ['JPEG', 'WebP', 'AVIF'].includes(format);
 
-  if (options.losslessMode || options.lossless) {
+  // `lossless` is a WebP setting that stays set, with no effect, when another format is picked.
+  if (options.losslessMode || (options.lossless && format === 'WebP')) {
     return {
       label: 'Turn off lossless',
-      reason: 'Lossless keeps every pixel, and that takes room.',
+      reason: 'Lossless uses the highest quality, and that takes room.',
       options: { ...options, losslessMode: false, lossless: false },
     };
   }
-  if (originalWidth && result.width > originalWidth) {
+  // Only when a resize was asked for: an untouched photo with EXIF rotation reports its sideways width.
+  if ((options.width || options.height) && originalWidth && result.width > originalWidth) {
     return {
       label: 'Use the original size',
       reason: 'You made the image bigger, so there are more pixels to store.',

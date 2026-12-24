@@ -34,6 +34,12 @@ test('suggestFix picks the likeliest cause first and keeps other options', () =>
   assert.equal(upscaled?.label, 'Use the original size');
   assert.equal(upscaled?.options.width, undefined);
 
+  // An untouched photo stored sideways reports a wider width, but nobody resized it
+  assert.equal(suggestFix({ quality: 80 }, { format: 'jpeg', width: 4000 }, 3000)?.label, 'Try WebP');
+  // The WebP lossless setting is ignored for other formats
+  assert.equal(suggestFix({ quality: 98, lossless: true }, jpeg)?.label, 'Try quality 80');
+  assert.equal(suggestFix({ lossless: true }, { format: 'webp', width: 1 })?.label, 'Turn off lossless');
+
   assert.equal(suggestFix({ quality: 98 }, jpeg)?.options.quality, 80);
   assert.equal(suggestFix({ quality: 80 }, jpeg)?.options.format, 'webp');
   // PNG and GIF ignore quality, so changing it wouldn't help

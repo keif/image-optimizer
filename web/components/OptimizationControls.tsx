@@ -151,7 +151,7 @@ export default function OptimizationControls({ options, onChange, disabled, orig
           <Field label="Width">{dimension('width')}</Field>
           <Field label="Height">{dimension('height')}</Field>
         </div>
-        <p className="mt-1.5 text-[13px] text-muted">In pixels. Leave them empty to keep the size. The shape never changes.</p>
+        <p className="mt-1.5 text-[13px] text-muted">In pixels. Leave them empty to keep the size. Set just one to keep the shape; set both and any gap is filled in.</p>
       </div>
 
       <details className="border-t pt-3.5">

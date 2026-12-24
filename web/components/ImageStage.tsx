@@ -35,6 +35,8 @@ export default function ImageStage({
   const scroller = useRef<HTMLDivElement>(null);
 
   const comparing = Boolean(squishedUrl) && !working && !failed;
+  // Zoom starts over with each new result, because the scroll position is lost while squishing.
+  if (!comparing && zoomed) setZoomed(false);
   const zoom = comparing && zoomed ? ZOOM : 1;
 
   const toggleZoom = () => {
@@ -54,7 +56,8 @@ export default function ImageStage({
   }
 
   const { width, height } = dimensions ?? { width: 4, height: 3 };
-  const ratio = width / height;
+  // Long screenshots and thin banners are letterboxed, so the labels and handle still fit.
+  const ratio = Math.min(Math.max(width / height, 0.5), 3);
   // Fits the column and 70% of the screen height, without blowing small images up past 320px.
   const frameWidth = `min(100%, ${70 * ratio}vh${dimensions ? `, ${Math.max(width, 320)}px` : ''})`;
   const tag = 'pointer-events-none absolute top-3.5 z-10 rounded-lg bg-ink/78 px-2.5 py-1 text-xs font-bold text-cream';
