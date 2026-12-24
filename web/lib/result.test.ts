@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { describeError, formatBytes, formatName, sizeChange, suggestFix } from './result.ts';
+import { describeError, enlargeIgnored, formatBytes, formatName, sizeChange, suggestFix } from './result.ts';
 
 test('formatBytes, including zero, NaN and unit boundaries', () => {
   assert.deepEqual(
@@ -40,12 +40,27 @@ test('suggestFix picks the likeliest cause first and keeps other options', () =>
   assert.equal(suggestFix({ quality: 98, lossless: true }, jpeg)?.label, 'Try quality 80');
   assert.equal(suggestFix({ lossless: true }, { format: 'webp', width: 1 })?.label, 'Turn off lossless');
 
+  // Lossless changes nothing useful for PNG and GIF
+  assert.equal(suggestFix({ losslessMode: true }, { format: 'png', width: 1 })?.label, 'Try WebP');
+  assert.equal(suggestFix({ losslessMode: true }, { format: 'gif', width: 1 })?.label, 'Try WebP');
+  assert.equal(suggestFix({ losslessMode: true }, { format: 'avif', width: 1 })?.label, 'Turn off lossless');
+
   assert.equal(suggestFix({ quality: 98 }, jpeg)?.options.quality, 80);
   assert.equal(suggestFix({ quality: 80 }, jpeg)?.options.format, 'webp');
   // PNG and GIF ignore quality, so changing it wouldn't help
   assert.equal(suggestFix({ quality: 98 }, { format: 'png', width: 1 })?.options.format, 'webp');
   assert.equal(suggestFix({}, { format: 'webp', width: 1 })?.options.quality, 60);
   assert.equal(suggestFix({ quality: 40 }, { format: 'webp', width: 1 }), null);
+});
+
+test('enlargeIgnored only when a bigger size was asked for and nothing changed', () => {
+  const original = { width: 400, height: 300 };
+  assert.equal(enlargeIgnored({ width: 800 }, original, original), true);
+  assert.equal(enlargeIgnored({ height: 600 }, original, original), true);
+  assert.equal(enlargeIgnored({}, original, original), false);
+  assert.equal(enlargeIgnored({ width: 400, height: 300 }, original, original), false);
+  // Wider but shorter is padded, so the size did change
+  assert.equal(enlargeIgnored({ width: 800, height: 100 }, original, { width: 800, height: 100 }), false);
 });
 
 test('describeError hides browser internals and keeps API messages', () => {

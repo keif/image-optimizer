@@ -20,6 +20,17 @@ export function formatBytes(bytes: number): string {
   return `${(kb / 1024).toFixed(1)} MB`;
 }
 
+export interface Dimensions {
+  width: number;
+  height: number;
+}
+
+/** True when a resize was asked for but skipped, because the API doesn't make images bigger. */
+export function enlargeIgnored(options: OptimizationOptions, original: Dimensions, squished: Dimensions): boolean {
+  const unchanged = original.width === squished.width && original.height === squished.height;
+  return unchanged && ((options.width ?? 0) > original.width || (options.height ?? 0) > original.height);
+}
+
 export interface SizeChange {
   kind: 'smaller' | 'larger' | 'same';
   /** New size as a share of the original. 1 means unchanged. */
@@ -55,8 +66,9 @@ export function suggestFix(
   const quality = options.quality ?? 80;
   const usesQuality = ['JPEG', 'WebP', 'AVIF'].includes(format);
 
+  // PNG and GIF ignore quality, so turning lossless off wouldn't make them smaller.
   // `lossless` is a WebP setting that stays set, with no effect, when another format is picked.
-  if (options.losslessMode || (options.lossless && format === 'WebP')) {
+  if ((options.losslessMode && usesQuality) || (options.lossless && format === 'WebP')) {
     return {
       label: 'Turn off lossless',
       reason: 'Lossless uses the highest quality, and that takes room.',

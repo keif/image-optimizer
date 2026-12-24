@@ -251,6 +251,10 @@
     pointer-events: none;
     outline: none;
   }
+  /* While dragging, take events everywhere, or a fast pointer outruns the thumb and drops it. */
+  .compare-range:active {
+    pointer-events: auto;
+  }
   .compare-range::-webkit-slider-runnable-track {
     height: 44px;
     background: none;

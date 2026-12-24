@@ -4,14 +4,14 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import ImageUploader from '@/components/ImageUploader';
-import ImageStage, { type Dimensions } from '@/components/ImageStage';
+import ImageStage from '@/components/ImageStage';
 import OptimizationControls from '@/components/OptimizationControls';
 import ResultsDisplay from '@/components/ResultsDisplay';
 import { AdSlot } from '@/components/AdSlot';
 import { apiClient } from '@/lib/api';
 import { ADSENSE_SLOTS } from '@/lib/adsense';
 import { trackEvent, countBucket, savingsBucket, formatLabel } from '@/lib/analytics';
-import { describeError, formatBytes, sizeChange, suggestFix } from '@/lib/result';
+import { describeError, enlargeIgnored, formatBytes, sizeChange, suggestFix, type Dimensions } from '@/lib/result';
 import type { OptimizationOptions, OptimizationResult } from '@/lib/types';
 
 const DEFAULT_OPTIONS: OptimizationOptions = { quality: 80 };
@@ -29,6 +29,8 @@ interface Squished {
   url: string;
   /** The settings that made it, which may differ from what the form shows now. */
   options: OptimizationOptions;
+  /** Measured from the image itself, once it has loaded. */
+  dimensions?: Dimensions;
 }
 
 export default function Home() {
@@ -127,6 +129,13 @@ export default function Home() {
 
   const showResult = squished && !working && !error;
   const changed = squished && JSON.stringify(options) !== JSON.stringify(squished.options);
+  const squishedSize = showResult ? squished.dimensions : undefined;
+  const newSize =
+    dimensions && squishedSize && (squishedSize.width !== dimensions.width || squishedSize.height !== dimensions.height)
+      ? squishedSize
+      : null;
+  const skippedEnlarge =
+    dimensions && squishedSize && squished && enlargeIgnored(squished.options, dimensions, squishedSize);
   const announcement = working
     ? 'Squishing your image.'
     : showResult
@@ -170,6 +179,8 @@ export default function Home() {
               squishedUrl={squished?.url}
               dimensions={dimensions}
               onDimensions={setDimensions}
+              squishedDimensions={squished?.dimensions}
+              onSquishedDimensions={(size) => setSquished((s) => s && { ...s, dimensions: size })}
               working={working}
               failed={Boolean(error)}
             />
@@ -177,6 +188,7 @@ export default function Home() {
               <p className="min-w-0 tabular-nums">
                 <span className="rr-mask break-all">{image.file.name}</span> · {formatBytes(image.file.size)}
                 {dimensions && ` · ${dimensions.width} × ${dimensions.height}`}
+                {newSize && `, now ${newSize.width} × ${newSize.height}`}
               </p>
               <button
                 type="button"
@@ -186,6 +198,9 @@ export default function Home() {
               >
                 Squish another image
               </button>
+              {skippedEnlarge && (
+                <p className="basis-full">We don&apos;t make images bigger, so this one kept its size.</p>
+              )}
             </div>
           </div>
 
