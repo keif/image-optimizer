@@ -504,31 +504,17 @@ func PackSprites(sprites []Sprite, options PackingOptions) (*PackingResult, erro
 		initialSize = nextPowerOfTwo(initialSize)
 	}
 
-	// Determine packing canvas dimensions
+	// Largest canvas a sheet may use
 	maxW := initialSize
 	maxH := initialSize
 
-	// Apply user-specified max dimensions
-	// Use max(initialSize, MaxWidth/MaxHeight) to prevent unnecessary canvas inflation
-	// while maintaining backward compatibility for tests with explicit canvas sizes
+	// User-specified limits replace the estimate. packSingleSheet shrinks the canvas again
+	// when the sprites need less room.
 	if options.MaxWidth > 0 {
-		if options.MaxWidth > initialSize {
-			maxW = options.MaxWidth
-		}
-		// Only cap at MaxWidth if initialSize exceeds it
-		if initialSize > options.MaxWidth {
-			maxW = options.MaxWidth
-		}
+		maxW = options.MaxWidth
 	}
-
 	if options.MaxHeight > 0 {
-		if options.MaxHeight > initialSize {
-			maxH = options.MaxHeight
-		}
-		// Only cap at MaxHeight if initialSize exceeds it
-		if initialSize > options.MaxHeight {
-			maxH = options.MaxHeight
-		}
+		maxH = options.MaxHeight
 	}
 
 	// Pack sprites
@@ -669,54 +655,116 @@ func PackSprites(sprites []Sprite, options PackingOptions) (*PackingResult, erro
 	}, nil
 }
 
-// packSingleSheet packs sprites into a single sheet
-func packSingleSheet(sprites []Sprite, maxW, maxH int, options PackingOptions) (*Spritesheet, []Sprite) {
-	packer := NewMaxRectsPacker(maxW, maxH, options.Padding)
-	packed := []PackedSprite{}
-	unpacked := []Sprite{}
+// sheetLayout holds sprite positions and final sheet dimensions, before any pixels are drawn
+type sheetLayout struct {
+	packed   []PackedSprite
+	unpacked []Sprite
+	width    int
+	height   int
+}
+
+// layoutSheet places sprites on a canvasW x canvasH canvas and computes the final sheet size.
+// With mustFitAll it returns nil as soon as one sprite doesn't fit.
+func layoutSheet(sprites []Sprite, canvasW, canvasH int, options PackingOptions, mustFitAll bool) *sheetLayout {
+	packer := NewMaxRectsPacker(canvasW, canvasH, options.Padding)
+	layout := &sheetLayout{}
 
 	for _, sprite := range sprites {
 		pos, ok := packer.Insert(sprite.Width, sprite.Height)
-		if ok {
-			packed = append(packed, PackedSprite{
-				Sprite: sprite,
-				X:      pos.X,
-				Y:      pos.Y,
-			})
-		} else {
-			unpacked = append(unpacked, sprite)
+		if !ok {
+			if mustFitAll {
+				return nil
+			}
+			layout.unpacked = append(layout.unpacked, sprite)
+			continue
+		}
+		layout.packed = append(layout.packed, PackedSprite{Sprite: sprite, X: pos.X, Y: pos.Y})
+		layout.width = maxInt(layout.width, pos.X+sprite.Width)
+		layout.height = maxInt(layout.height, pos.Y+sprite.Height)
+	}
+
+	if options.PowerOfTwo {
+		layout.width = nextPowerOfTwo(layout.width)
+		layout.height = nextPowerOfTwo(layout.height)
+
+		// Cap at max dimensions to prevent excessive size inflation
+		if options.MaxWidth > 0 {
+			layout.width = minInt(layout.width, options.MaxWidth)
+		}
+		if options.MaxHeight > 0 {
+			layout.height = minInt(layout.height, options.MaxHeight)
 		}
 	}
 
+	return layout
+}
+
+// canvasCandidates lists canvases smaller than maxW x maxH that could hold paddedArea pixels,
+// smallest first. Power-of-two output rounds up anyway, so only power-of-two sides are tried.
+func canvasCandidates(paddedArea, maxW, maxH int, powerOfTwo bool) []image.Point {
+	candidates := []image.Point{}
+	add := func(w, h int) {
+		c := image.Pt(minInt(w, maxW), minInt(h, maxH))
+		if c.X*c.Y < paddedArea || c == image.Pt(maxW, maxH) {
+			return
+		}
+		candidates = append(candidates, c)
+	}
+
+	if powerOfTwo {
+		for w := 1; w < maxW*2; w *= 2 {
+			for h := 1; h < maxH*2; h *= 2 {
+				add(w, h)
+			}
+		}
+	} else {
+		// Square until one side reaches its limit, then only the other side grows
+		for side := int(math.Ceil(math.Sqrt(float64(paddedArea)))); side < maxInt(maxW, maxH); side += side/50 + 1 {
+			add(side, side)
+		}
+	}
+
+	sort.SliceStable(candidates, func(i, j int) bool {
+		return candidates[i].X*candidates[i].Y < candidates[j].X*candidates[j].Y
+	})
+	return candidates
+}
+
+// bestLayout lays sprites out on the full maxW x maxH canvas. If they all fit, it then looks for
+// a smaller canvas that also holds all of them, because MaxRects scatters sprites when it has
+// room to spare. Sheets that overflow keep the full canvas, so the sheet count never increases.
+func bestLayout(sprites []Sprite, maxW, maxH int, options PackingOptions) *sheetLayout {
+	best := layoutSheet(sprites, maxW, maxH, options, false)
+	if len(best.unpacked) > 0 {
+		return best
+	}
+
+	paddedArea := 0
+	for _, sprite := range sprites {
+		paddedArea += (sprite.Width + options.Padding*2) * (sprite.Height + options.Padding*2)
+	}
+
+	for _, canvas := range canvasCandidates(paddedArea, maxW, maxH, options.PowerOfTwo) {
+		layout := layoutSheet(sprites, canvas.X, canvas.Y, options, true)
+		if layout == nil {
+			continue
+		}
+		if layout.width*layout.height < best.width*best.height {
+			best = layout
+		}
+		break
+	}
+	return best
+}
+
+// packSingleSheet packs sprites into a single sheet
+func packSingleSheet(sprites []Sprite, maxW, maxH int, options PackingOptions) (*Spritesheet, []Sprite) {
+	layout := bestLayout(sprites, maxW, maxH, options)
+	packed, unpacked := layout.packed, layout.unpacked
 	if len(packed) == 0 {
 		return nil, sprites
 	}
-
-	// Calculate actual dimensions used
-	actualW, actualH := 0, 0
-	for _, ps := range packed {
-		if ps.X+ps.Width > actualW {
-			actualW = ps.X + ps.Width
-		}
-		if ps.Y+ps.Height > actualH {
-			actualH = ps.Y + ps.Height
-		}
-	}
-
-	// Apply power-of-2 if requested
-	finalW, finalH := actualW, actualH
-	if options.PowerOfTwo {
-		finalW = nextPowerOfTwo(actualW)
-		finalH = nextPowerOfTwo(actualH)
-
-		// Cap at max dimensions to prevent excessive size inflation
-		if options.MaxWidth > 0 && finalW > options.MaxWidth {
-			finalW = options.MaxWidth
-		}
-		if options.MaxHeight > 0 && finalH > options.MaxHeight {
-			finalH = options.MaxHeight
-		}
-	}
+	finalW, finalH := layout.width, layout.height
 
 	// Create composite image
 	composite := image.NewRGBA(image.Rect(0, 0, finalW, finalH))
