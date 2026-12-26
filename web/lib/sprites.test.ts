@@ -8,6 +8,7 @@ import {
   filled,
   isTooBig,
   missingLaterSheets,
+  repeatedNames,
   suggestSheetFix,
 } from './sprites.ts';
 
@@ -64,6 +65,13 @@ test('isTooBig counts the whole upload, not each file', () => {
 test('missingLaterSheets only matters when there is more than one sheet', () => {
   assert.deepEqual(missingLaterSheets(['json', 'unity', 'sparrow'], 1), []);
   assert.deepEqual(missingLaterSheets(['json', 'unity', 'sparrow'], 2), ['unity', 'sparrow']);
+});
+
+test('repeatedNames lists each repeated name once', () => {
+  const named = (...names: string[]) => names.map((name) => ({ name }));
+  assert.deepEqual(repeatedNames([]), []);
+  assert.deepEqual(repeatedNames(named('a.png', 'b.png', 'A.png')), []);
+  assert.deepEqual(repeatedNames(named('a.png', 'b.png', 'a.png', 'a.png', 'b.png')), ['a.png', 'b.png']);
 });
 
 test('suggestSheetFix offers one change, until none is left', () => {

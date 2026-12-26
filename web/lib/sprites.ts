@@ -94,6 +94,14 @@ export const uploadSize = (files: Pick<File, 'size' | 'name'>[]) =>
 
 export const isTooBig = (files: Pick<File, 'size' | 'name'>[]) => uploadSize(files) > MAX_UPLOAD_BYTES;
 
+/** File names used more than once. Exported data finds sprites by name, so these get mixed up. */
+export function repeatedNames(files: Pick<File, 'name'>[]): string[] {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const { name } of files) (seen.has(name) ? repeated : seen).add(name);
+  return [...repeated];
+}
+
 /** One setting to change when a fixed-up sheet came out bigger than the one it replaces. */
 export function suggestSheetFix(options: PackingOptions): { label: string; options: PackingOptions } | null {
   if (options.powerOfTwo) return { label: 'Turn off power of two', options: { ...options, powerOfTwo: false } };

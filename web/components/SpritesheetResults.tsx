@@ -23,7 +23,7 @@ export function SheetPreview({ sheets }: { sheets: PackedSheet[] }) {
             src={sheet.url}
             alt={`Sheet ${sheet.index + 1}, with ${sheet.spriteCount} ${sheet.spriteCount === 1 ? 'sprite' : 'sprites'}`}
             className="rr-block block max-w-full border-2 border-fg"
-            style={{ width: Math.max(sheet.width, sheet.height) < 320 ? 320 : sheet.width, imageRendering: 'pixelated' }}
+            style={{ width: sheet.width * Math.max(1, 320 / Math.max(sheet.width, sheet.height)), imageRendering: 'pixelated' }}
           />
           {sheets.length > 1 && (
             <figcaption className="mt-1.5 text-[13px] font-medium text-muted tabular-nums">

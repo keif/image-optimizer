@@ -20,6 +20,7 @@ import {
   isTooBig,
   MAX_SPRITES,
   missingLaterSheets,
+  repeatedNames,
   sheetFileName,
   suggestSheetFix,
   uploadSize,
@@ -74,6 +75,10 @@ function saveData(file: DataFile) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Waits, because "Download N files" saves the sheets one after another. */
+const freeSheets = (sheets: PackedSheet[] = []) =>
+  setTimeout(() => sheets.forEach((s) => URL.revokeObjectURL(s.url)), 10_000);
+
 export default function SpritesheetPage() {
   const [mode, setMode] = useState<SpriteMode>('pack');
   const [sprites, setSprites] = useState<Picture[]>([]);
@@ -92,10 +97,10 @@ export default function SpritesheetPage() {
   const files = importing ? [sheet?.file, xml].filter((f) => f != null) : sprites.map((s) => s.file);
   const tooBig = isTooBig(files);
   const tooMany = files.length > MAX_SPRITES;
+  const repeated = importing ? [] : repeatedNames(files);
   const ready = (importing ? Boolean(sheet && xml) : !empty) && !tooBig && !tooMany && options.outputFormats.length > 0;
 
   const clearPacked = () => {
-    packed?.sheets.forEach((s) => URL.revokeObjectURL(s.url));
     setPacked(null);
     setDownloaded(false);
     setError('');
@@ -143,7 +148,6 @@ export default function SpritesheetPage() {
           ? await optimizeSpritesheet(sheet.file, xml, { ...withOptions, deduplicate })
           : await packSprites(files, withOptions);
       const sheets = toSheets(result);
-      packed?.sheets.forEach((s) => URL.revokeObjectURL(s.url));
       setPacked({ result, sheets, data: dataFiles(result.outputFiles), options: withOptions, deduplicate });
       setDownloaded(false);
       trackEvent('spritesheet_packed', { mode: withOptions.packingMode });
@@ -192,6 +196,9 @@ export default function SpritesheetPage() {
     setDownloaded(true);
   };
 
+  // Frees each result's sheets when another replaces it, or when you leave the page.
+  useEffect(() => () => void freeSheets(packed?.sheets), [packed]);
+
   // The empty view has a headline, so the page jumps when it goes.
   useEffect(() => {
     if (!empty) window.scrollTo(0, 0);
@@ -206,7 +213,7 @@ export default function SpritesheetPage() {
   // Loose sprites have no old sheet to compare with
   const change = packed && importing && sheet ? sizeChange(sheet.file.size, newSize) : null;
   const grew = change?.kind === 'larger';
-  const fix = packed && grew ? suggestSheetFix(packed.options) : null;
+  const fix = packed && grew ? suggestSheetFix(options) : null;
   const partial = packed ? missingLaterSheets(packed.data.map((f) => f.format), packed.sheets.length) : [];
 
   const fill = packed ? `${Math.round(filled(packed.sheets) * 100)}% filled` : '';
@@ -344,6 +351,14 @@ export default function SpritesheetPage() {
               <span className="rr-mask break-all">{rejected.slice(0, 5).join(', ')}</span>
               {rejected.length > 5 && ` and ${rejected.length - 5} more`} won&apos;t work here. Use PNG, WebP, JPEG or GIF
               {importing && ', plus the XML'}.
+            </div>
+          )}
+          {repeated.length > 0 && (
+            <div role="status" className="note mt-5">
+              <strong className="block">Some sprites share a name.</strong>
+              <span className="rr-mask break-all">{repeated.slice(0, 5).join(', ')}</span>
+              {repeated.length > 5 && ` and ${repeated.length - 5} more`}: exports find sprites by name, so these can get mixed
+              up. Rename them first, or remove the extras.
             </div>
           )}
           {tooMany && (
