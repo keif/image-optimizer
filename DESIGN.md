@@ -186,7 +186,7 @@ Order, top to bottom: size meter with the new size (36px 800), "was 1.8 MB" (ink
 
 ### Sprite tool
 
-The packed sheet is the page: a large checkerboard canvas with the sheet outlined in ink. Settings live in a 340px cream-100 rail split into three `<details>` groups (Fit, Sprites, Export). The facts line (sheet size, fill %, file count) and the primary "Pack N sprites" button are pinned to the bottom of the rail.
+The packed sheet is the page: a large checkerboard canvas with the sheet outlined in ink. Before packing, the canvas holds the drop zone, then a grid of the chosen sprites, and it takes drops throughout. Two toggles at its top switch between "Pack sprites" and "Fix up a sheet". The files are listed under it. Settings live in a 340px cream-100 rail split into three `<details>` groups (Fit, Sprites, Export). The facts line (sheet size, fill %, file count) and the primary "Pack N sprites" button are pinned to the bottom of the rail. Once packed, the primary button becomes "Download N files" and "Pack again" sits below it. A fixed-up sheet that came out bigger follows the result rules above: say so, and offer the original.
 
 ### Articles
 

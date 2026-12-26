@@ -59,8 +59,8 @@ Every custom event the code sends today.
 | --- | --- | --- | --- |
 | `image_optimized` | Optimizer returns a result and the optimized file | [web/app/page.tsx:60](web/app/page.tsx) | `output_format` (formatLabel), `batch` (always `1` today), `savings` (savingsBucket) |
 | `image_downloaded` | User clicks Download Optimized Image | [web/app/page.tsx:89](web/app/page.tsx) | `output_format` (formatLabel), `count` (always `1` today) |
-| `spritesheet_packed` | Pack (from sprites) or import (sheet + XML) succeeds | [web/app/spritesheet/page.tsx:101](web/app/spritesheet/page.tsx), [:144](web/app/spritesheet/page.tsx) | `mode` (always `smart`) |
-| `spritesheet_downloaded` | User downloads sprite sheet output | [web/components/SpritesheetResults.tsx:12](web/components/SpritesheetResults.tsx), called at lines 29, 48, 178, 238 | `kind`: `sheet`, `all_sheets`, `format`, `all_formats` |
+| `spritesheet_packed` | Pack (from sprites) or import (sheet + XML) succeeds | `run` in [web/app/spritesheet/page.tsx](web/app/spritesheet/page.tsx) | `mode`: `smart`, or `preserve` with "Keep frame order" on |
+| `spritesheet_downloaded` | User downloads sprite sheet output | `download` in [web/app/spritesheet/page.tsx](web/app/spritesheet/page.tsx) | `kind`: `all` (every file), `sheet`, `format` |
 | `article_tool_clicked` | User clicks the call-to-action link at the end of an article | `TrackedLink` ([web/components/TrackedLink.tsx:23](web/components/TrackedLink.tsx)) in each `web/app/articles/*/page.tsx` | `article` (the article slug) |
 | `donate_clicked` | User clicks a support link | [web/app/layout.tsx:75](web/app/layout.tsx) (nav), [web/components/SupportBanner.tsx:33](web/components/SupportBanner.tsx) and [:43](web/components/SupportBanner.tsx) (banner) | `location`: `nav`, `banner` |
 
