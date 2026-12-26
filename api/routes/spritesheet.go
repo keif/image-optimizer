@@ -7,7 +7,6 @@ import (
 	"image"
 	_ "image/gif"  // Register GIF decoder
 	_ "image/jpeg" // Register JPEG decoder
-	"image/png"
 	"io"
 	"log"
 	"strconv"
@@ -293,16 +292,8 @@ func PackSprites(c *fiber.Ctx) error {
 	metadata := make([]SheetMetadata, len(result.Sheets))
 
 	for i, sheet := range result.Sheets {
-		// Encode sheet to PNG
-		var buf bytes.Buffer
-		if err := png.Encode(&buf, sheet.Image); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-				"error": fmt.Sprintf("Failed to encode sheet %d: %v", i, err),
-			})
-		}
-
-		// Convert to base64
-		sheetData[i] = base64.StdEncoding.EncodeToString(buf.Bytes())
+		// The buffer already has the requested compression quality applied
+		sheetData[i] = base64.StdEncoding.EncodeToString(sheet.ImageBuffer)
 
 		// Build metadata
 		metadata[i] = SheetMetadata{

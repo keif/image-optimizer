@@ -1,386 +1,506 @@
 'use client';
 
-import { useState } from 'react';
-import { Loader2, AlertCircle, Download, Image as ImageIcon, Package, FileStack } from 'lucide-react';
-import SpritesUploader from '@/components/SpritesUploader';
-import SpritesheetImporter from '@/components/SpritesheetImporter';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ErrorCode, useDropzone, type FileRejection } from 'react-dropzone';
+import Blob from '@/components/Blob';
+import { ImportFiles, SpriteDropZone, SpriteGrid, type Picture } from '@/components/SpritePicker';
 import SpritesheetControls from '@/components/SpritesheetControls';
-import SpritesheetResults from '@/components/SpritesheetResults';
-import ProgressIndicator from '@/components/ProgressIndicator';
-import { packSprites, optimizeSpritesheet } from '@/lib/api';
-import { PackingOptions, PackingResult, SpritesheetOptimizationOptions } from '@/lib/types';
+import { FileList, SheetPreview, type PackedSheet } from '@/components/SpritesheetResults';
+import { optimizeSpritesheet, packSprites } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
+import { formatBytes, sizeChange } from '@/lib/result';
+import {
+  dataFiles,
+  DEFAULT_FORMATS,
+  DEFAULT_PACKING,
+  describePackError,
+  exportLabel,
+  filled,
+  isTooBig,
+  MAX_SPRITES,
+  missingLaterSheets,
+  repeatedNames,
+  sheetFileName,
+  suggestSheetFix,
+  uploadSize,
+  type DataFile,
+  type SpriteMode,
+} from '@/lib/sprites';
+import type { PackingOptions, PackingResult } from '@/lib/types';
 
-// The web UI sends no packingMode, so the API packs with its default, 'smart'.
-const PACKING_MODE = 'smart';
+const IMAGES = {
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/webp': ['.webp'],
+  'image/gif': ['.gif'],
+};
+const XML = { 'text/xml': ['.xml'], 'application/xml': ['.xml'] };
 
-type Mode = 'pack' | 'import';
+interface Packed {
+  result: PackingResult;
+  sheets: PackedSheet[];
+  data: DataFile[];
+  /** The settings that made it, which may differ from what the form shows now. */
+  options: PackingOptions;
+  deduplicate: boolean;
+}
+
+const picture = (file: File): Picture => ({ file, url: URL.createObjectURL(file) });
+const isXml = (file: File) => file.name.toLowerCase().endsWith('.xml');
+const count = (n: number, thing: string) => `${n} ${thing}${n === 1 ? '' : 's'}`;
+
+function toSheets(result: PackingResult): PackedSheet[] {
+  return result.sheets.map((base64, i) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const blob = new window.Blob([bytes], { type: 'image/png' });
+    return { ...result.metadata[i], name: sheetFileName(i), blob, url: URL.createObjectURL(blob) };
+  });
+}
+
+function save(url: string, name: string) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+const saveSheet = (sheet: PackedSheet) => save(sheet.url, sheet.name);
+
+function saveData(file: DataFile) {
+  const url = URL.createObjectURL(new window.Blob([file.content], { type: file.mimeType || 'text/plain' }));
+  save(url, file.name);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Waits, because "Download N files" saves the sheets one after another. */
+const freeSheets = (sheets: PackedSheet[] = []) =>
+  setTimeout(() => sheets.forEach((s) => URL.revokeObjectURL(s.url)), 10_000);
 
 export default function SpritesheetPage() {
-  const [mode, setMode] = useState<Mode>('pack');
-
-  // Pack mode state
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-
-  // Import mode state
-  const [spritesheetFile, setSpritesheetFile] = useState<File | null>(null);
-  const [xmlFile, setXmlFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<SpriteMode>('pack');
+  const [sprites, setSprites] = useState<Picture[]>([]);
+  const [sheet, setSheet] = useState<Picture | null>(null);
+  const [xml, setXml] = useState<File | null>(null);
+  const [options, setOptions] = useState<PackingOptions>(DEFAULT_PACKING);
   const [deduplicate, setDeduplicate] = useState(true);
+  const [packed, setPacked] = useState<Packed | null>(null);
+  const [downloaded, setDownloaded] = useState(false);
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState('');
+  const [rejected, setRejected] = useState<string[]>([]);
 
-  // Shared state
-  const [options, setOptions] = useState<PackingOptions>({
-    padding: 2,
-    powerOfTwo: false,
-    trimTransparency: false,
-    maxWidth: 2048,
-    maxHeight: 2048,
-    outputFormats: ['json'],
-    preserveFrameOrder: false,
-    compressionQuality: 'balanced',
+  const importing = mode === 'import';
+  const empty = importing ? !sheet && !xml : sprites.length === 0;
+  const files = importing ? [sheet?.file, xml].filter((f) => f != null) : sprites.map((s) => s.file);
+  const tooBig = isTooBig(files);
+  const tooMany = files.length > MAX_SPRITES;
+  const repeated = importing ? [] : repeatedNames(files);
+  const ready = (importing ? Boolean(sheet && xml) : !empty) && !tooBig && !tooMany && options.outputFormats.length > 0;
+
+  const clearPacked = () => {
+    setPacked(null);
+    setDownloaded(false);
+    setError('');
+  };
+
+  const onDrop = (accepted: File[], rejections: FileRejection[]) => {
+    if (working) return;
+    setRejected(
+      rejections.filter(({ errors }) => errors.some((e) => e.code === ErrorCode.FileInvalidType)).map(({ file }) => file.name)
+    );
+    if (accepted.length === 0) return;
+
+    clearPacked();
+    if (!importing) {
+      setSprites([...sprites, ...accepted.map(picture)]);
+      return;
+    }
+    const newSheet = accepted.find((f) => !isXml(f));
+    const newXml = accepted.find(isXml);
+    if (newSheet) {
+      if (sheet) URL.revokeObjectURL(sheet.url);
+      setSheet(picture(newSheet));
+    }
+    if (newXml) setXml(newXml);
+  };
+
+  // The whole canvas takes drops, so more sprites can be added at any point.
+  const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
+    onDrop,
+    accept: importing ? { ...IMAGES, ...XML } : IMAGES,
+    noClick: true,
+    noKeyboard: true,
   });
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [processingStage, setProcessingStage] = useState(0);
-  const [result, setResult] = useState<PackingResult | null>(null);
-  const [error, setError] = useState<string>('');
 
-  // Define processing stages
-  const packingStages = [
-    { id: 'upload', label: 'Uploading sprites to server', estimatedDuration: '1-2s' },
-    { id: 'resize', label: 'Resizing oversized sprites (if needed)', estimatedDuration: '5-30s' },
-    { id: 'pack', label: 'Packing sprites into spritesheet', estimatedDuration: '2-5s' },
-    { id: 'finalize', label: 'Generating output files', estimatedDuration: '1-2s' },
-  ];
-
-  const optimizationStages = [
-    { id: 'upload', label: 'Uploading files to server', estimatedDuration: '1-2s' },
-    { id: 'extract', label: 'Extracting sprites from spritesheet', estimatedDuration: '2-5s' },
-    { id: 'dedupe', label: 'Deduplicating identical sprites', estimatedDuration: '3-10s' },
-    { id: 'pack', label: 'Repacking optimized sprites', estimatedDuration: '2-5s' },
-    { id: 'finalize', label: 'Generating output files', estimatedDuration: '1-2s' },
-  ];
-
-  const handleFilesSelected = (files: File[]) => {
-    setSelectedFiles(files);
-    setResult(null);
+  const run = async (withOptions: PackingOptions = options) => {
+    setOptions(withOptions);
+    setWorking(true);
     setError('');
-  };
-
-  const handleImportFilesSelected = (spritesheet: File | null, xml: File | null) => {
-    setSpritesheetFile(spritesheet);
-    setXmlFile(xml);
-    setResult(null);
-    setError('');
-  };
-
-  const handlePack = async () => {
-    if (selectedFiles.length === 0) return;
-
-    setIsProcessing(true);
-    setProcessingStage(0);
-    setError('');
+    setRejected([]);
+    window.scrollTo(0, 0);
 
     try {
-      // Simulate progress through stages
-      const stageTimings = [100, 800, 1500, 2000]; // Timings to advance to each stage
-      const stagePromises = stageTimings.map((delay, index) =>
-        new Promise<void>((resolve) => {
-          setTimeout(() => {
-            setProcessingStage(index + 1);
-            resolve();
-          }, delay);
-        })
-      );
-
-      // Start the API call and stage progression in parallel
-      const [packingResult] = await Promise.all([
-        packSprites(selectedFiles, options),
-        ...stagePromises,
-      ]);
-
-      setResult(packingResult);
-      trackEvent('spritesheet_packed', { mode: PACKING_MODE });
+      const result =
+        importing && sheet && xml
+          ? await optimizeSpritesheet(sheet.file, xml, { ...withOptions, deduplicate })
+          : await packSprites(files, withOptions);
+      const sheets = toSheets(result);
+      setPacked({ result, sheets, data: dataFiles(result.outputFiles), options: withOptions, deduplicate });
+      setDownloaded(false);
+      trackEvent('spritesheet_packed', { mode: withOptions.packingMode });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to pack sprites');
+      setError(describePackError(err));
       console.error('Packing error:', err);
     } finally {
-      setIsProcessing(false);
-      setProcessingStage(0);
+      setWorking(false);
     }
   };
 
-  const handleOptimize = async () => {
-    if (!spritesheetFile || !xmlFile) return;
-
-    setIsProcessing(true);
-    setProcessingStage(0);
-    setError('');
-
-    try {
-      // Simulate progress through stages
-      const stageTimings = [100, 1000, 2000, 3000, 3500]; // Timings to advance to each stage
-      const stagePromises = stageTimings.map((delay, index) =>
-        new Promise<void>((resolve) => {
-          setTimeout(() => {
-            setProcessingStage(index + 1);
-            resolve();
-          }, delay);
-        })
-      );
-
-      const optimizationOptions: SpritesheetOptimizationOptions = {
-        ...options,
-        deduplicate,
-        // Default to true for imported spritesheets to preserve animation sequences
-        preserveFrameOrder: options.preserveFrameOrder !== undefined ? options.preserveFrameOrder : true,
-      };
-
-      // Start the API call and stage progression in parallel
-      const [optimizationResult] = await Promise.all([
-        optimizeSpritesheet(spritesheetFile, xmlFile, optimizationOptions),
-        ...stagePromises,
-      ]);
-
-      setResult(optimizationResult);
-      trackEvent('spritesheet_packed', { mode: PACKING_MODE });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to optimize spritesheet');
-      console.error('Optimization error:', err);
-    } finally {
-      setIsProcessing(false);
-      setProcessingStage(0);
+  const changeMode = (next: SpriteMode) => {
+    if (next === mode) return;
+    clearPacked();
+    setRejected([]);
+    setMode(next);
+    // Leave the formats alone if they've been changed
+    if (options.outputFormats.join() === DEFAULT_FORMATS[mode].join()) {
+      setOptions({ ...options, outputFormats: DEFAULT_FORMATS[next] });
     }
   };
 
-  const clearAll = () => {
-    setSelectedFiles([]);
-    setSpritesheetFile(null);
-    setXmlFile(null);
-    setResult(null);
+  const removeSprite = (url: string) => {
+    URL.revokeObjectURL(url);
+    setSprites(sprites.filter((s) => s.url !== url));
     setError('');
   };
 
-  const handleModeChange = (newMode: Mode) => {
-    setMode(newMode);
-    clearAll();
+  const startOver = () => {
+    clearPacked();
+    setRejected([]);
+    if (importing) {
+      if (sheet) URL.revokeObjectURL(sheet.url);
+      setSheet(null);
+      setXml(null);
+    } else {
+      sprites.forEach((s) => URL.revokeObjectURL(s.url));
+      setSprites([]);
+    }
   };
+
+  const download = (kind: 'all' | 'sheet' | 'format', saves: (() => void)[]) => {
+    trackEvent('spritesheet_downloaded', { kind });
+    // Browsers drop downloads that start at the same moment
+    saves.forEach((fn, i) => setTimeout(fn, i * 150));
+    setDownloaded(true);
+  };
+
+  // Frees each result's sheets when another replaces it, or when you leave the page.
+  useEffect(() => () => void freeSheets(packed?.sheets), [packed]);
+
+  // The empty view has a headline, so the page jumps when it goes.
+  useEffect(() => {
+    if (!empty) window.scrollTo(0, 0);
+  }, [empty]);
+
+  const spriteCount = packed ? packed.result.totalSprites : sprites.length;
+  const duplicates = packed?.result.duplicatesRemoved;
+  const fileCount = packed ? packed.sheets.length + packed.data.length : 0;
+  const changed =
+    packed && (JSON.stringify(options) !== JSON.stringify(packed.options) || (importing && deduplicate !== packed.deduplicate));
+  const newSize = packed ? packed.sheets.reduce((sum, s) => sum + s.blob.size, 0) : 0;
+  // Loose sprites have no old sheet to compare with
+  const change = packed && importing && sheet ? sizeChange(sheet.file.size, newSize) : null;
+  const grew = change?.kind === 'larger';
+  const fix = packed && grew ? suggestSheetFix(options) : null;
+  const partial = packed ? missingLaterSheets(packed.data.map((f) => f.format), packed.sheets.length) : [];
+
+  const fill = packed ? `${Math.round(filled(packed.sheets) * 100)}% filled` : '';
+  const sheetFact = packed
+    ? packed.sheets.length === 1
+      ? `${packed.sheets[0].width} × ${packed.sheets[0].height}`
+      : `${packed.sheets.length} sheets`
+    : '';
+  const facts = packed
+    ? [sheetFact, fill, count(fileCount, 'file')]
+    : empty
+      ? []
+      : [importing ? count(files.length, 'file') : count(sprites.length, 'sprite'), `${formatBytes(uploadSize(files))} of 20 MB`];
+
+  const announcement = working
+    ? 'Packing your sprites.'
+    : packed && !error
+      ? `Done. ${count(spriteCount, 'sprite')} on ${count(packed.sheets.length, 'sheet')}, ${fill}.${change ? ` ${change.label}.` : ''}`
+      : '';
+
+  const downloadAll = () =>
+    packed &&
+    download('all', [...packed.sheets.map((s) => () => saveSheet(s)), ...packed.data.map((f) => () => saveData(f))]);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
-      {/* Header */}
-      <div className="text-center mb-12">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <Package className="w-10 h-10 text-purple-600" />
-          <h1 className="text-4xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Spritesheet Tools
+    <div className="wrap pt-8 tab:pt-12">
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+
+      {empty ? (
+        <header className="mb-9">
+          <h1 className="relative z-0 text-[clamp(2.1rem,4vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-0.03em]">
+            Pack your <span className="highlight text-ink">sprites.</span>
           </h1>
-        </div>
-        <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-          Pack sprites or optimize existing spritesheets with deduplication and repacking.
-          Perfect for game development, web animation, and UI sprite optimization.
-        </p>
+          <p className="mt-4 max-w-[58ch] text-[19px] text-muted">
+            Turn loose images into one sheet, with the coordinates your engine needs. Or fix up a sheet you already have.
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            Images are deleted once your request finishes.{' '}
+            <Link href="/privacy" className="text-link">
+              How we handle images, analytics and ads
+            </Link>
+            . New to this?{' '}
+            <Link href="/articles/what-are-sprite-sheets" className="text-link">
+              What are sprite sheets?
+            </Link>
+          </p>
+        </header>
+      ) : (
+        <h1 className="sr-only">Pack your sprites</h1>
+      )}
 
-        {/* Mode Toggle */}
-        <div className="flex items-center justify-center gap-2 mt-6">
-          <button
-            onClick={() => handleModeChange('pack')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${
-              mode === 'pack'
-                ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white shadow-lg'
-                : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-            }`}
-          >
-            <Package className="w-5 h-5" />
-            Pack Sprites
-          </button>
-          <button
-            onClick={() => handleModeChange('import')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${
-              mode === 'import'
-                ? 'bg-linear-to-r from-purple-500 to-pink-500 text-white shadow-lg'
-                : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-            }`}
-          >
-            <FileStack className="w-5 h-5" />
-            Import & Optimize
-          </button>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Upload & Controls */}
-        <div className="lg:col-span-1 space-y-6">
-          {/* Upload Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <ImageIcon className="w-5 h-5 text-purple-600" />
-              {mode === 'pack' ? 'Upload Sprites' : 'Import Spritesheet'}
-            </h2>
-
-            {mode === 'pack' ? (
-              <>
-                <SpritesUploader onFilesSelected={handleFilesSelected} />
-                {selectedFiles.length > 0 && (
-                  <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md">
-                    <p className="text-sm text-blue-900 dark:text-blue-100">
-                      {selectedFiles.length} sprite{selectedFiles.length !== 1 ? 's' : ''} selected
-                    </p>
-                  </div>
-                )}
-              </>
-            ) : (
-              <SpritesheetImporter onFilesSelected={handleImportFilesSelected} />
-            )}
-          </div>
-
-          {/* Controls Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <h2 className="text-lg font-semibold mb-4">
-              {mode === 'pack' ? 'Packing Options' : 'Optimization Options'}
-            </h2>
-
-            {mode === 'import' && (
-              <div className="mb-4 p-3 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={deduplicate}
-                    onChange={(e) => setDeduplicate(e.target.checked)}
-                    className="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-purple-500 dark:focus:ring-purple-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                  />
-                  <div>
-                    <div className="text-sm font-medium text-purple-900 dark:text-purple-100">
-                      Deduplicate Sprites
-                    </div>
-                    <div className="text-xs text-purple-700 dark:text-purple-300">
-                      Remove duplicate frames (70-75% reduction typical)
-                    </div>
-                  </div>
-                </label>
-              </div>
-            )}
-
-            <SpritesheetControls options={options} onChange={setOptions} />
-
-            {/* Action Buttons */}
-            <div className="mt-6 space-y-3">
-              <button
-                onClick={mode === 'pack' ? handlePack : handleOptimize}
-                disabled={
-                  (mode === 'pack' && selectedFiles.length === 0) ||
-                  (mode === 'import' && (!spritesheetFile || !xmlFile)) ||
-                  isProcessing
-                }
-                className="w-full bg-linear-to-r from-purple-500 to-pink-500 text-white py-3 px-6 rounded-lg font-medium hover:from-purple-600 hover:to-pink-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
-              >
-                {isProcessing ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    {mode === 'pack' ? 'Packing...' : 'Optimizing...'}
-                  </>
-                ) : mode === 'pack' ? (
-                  <>
-                    <Package className="w-5 h-5" />
-                    Pack Sprites
-                  </>
-                ) : (
-                  <>
-                    <FileStack className="w-5 h-5" />
-                    Optimize Spritesheet
-                  </>
-                )}
-              </button>
-
-              {(selectedFiles.length > 0 || spritesheetFile || result) && (
-                <button
-                  onClick={clearAll}
-                  disabled={isProcessing}
-                  className="w-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-2 px-6 rounded-lg font-medium hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                >
-                  Clear All
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Results */}
-        <div className="lg:col-span-2">
+      <div className="grid items-start gap-8 desk:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-6">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
-                    Packing Failed
-                  </h3>
-                  <p className="rr-mask text-sm text-red-700 dark:text-red-300 mt-1">
-                    {error}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {isProcessing ? (
-            <ProgressIndicator
-              stages={mode === 'pack' ? packingStages : optimizationStages}
-              currentStage={processingStage}
-              totalStages={mode === 'pack' ? packingStages.length : optimizationStages.length}
-              message={
-                mode === 'pack'
-                  ? `Processing ${selectedFiles.length} sprite${selectedFiles.length !== 1 ? 's' : ''}...`
-                  : 'Extracting and optimizing spritesheet...'
-              }
-            />
-          ) : result ? (
-            <SpritesheetResults result={result} />
-          ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-12 text-center">
-              {mode === 'pack' ? (
-                <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              ) : (
-                <FileStack className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              )}
-              <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
-                {mode === 'pack' ? 'No Sprites Packed Yet' : 'No Spritesheet Optimized Yet'}
-              </h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                {mode === 'pack'
-                  ? 'Upload sprite images and configure packing options, then click "Pack Sprites" to create your spritesheet.'
-                  : 'Upload a spritesheet PNG and its XML metadata, then click "Optimize Spritesheet" to extract, deduplicate, and repack.'}
+            <div role="alert" className="note mb-5 flex items-center gap-4 bg-bad-bg">
+              <Blob mood="flat" className="-mt-6 w-14 shrink-0" />
+              <p className="min-w-0">
+                <strong className="block">{importing ? "We couldn't fix up that sheet." : "We couldn't pack these."}</strong>
+                <span className="rr-mask break-words">{error}</span> Your files and settings are still here
+                {packed && ', and so is your last sheet'}.
               </p>
             </div>
           )}
-        </div>
-      </div>
 
-      {/* Info Section */}
-      <div className="mt-12 grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h3 className="font-semibold mb-2">MaxRects Algorithm</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Uses the industry-standard MaxRects bin packing algorithm with Best Short Side Fit heuristic for optimal space efficiency (85-95%).
-          </p>
+          <div
+            {...getRootProps()}
+            className={`checkerboard rounded-panel border p-[18px] ${isDragActive ? 'outline-3 outline-offset-3 outline-mint-700' : ''}`}
+          >
+            <input {...getInputProps()} aria-label={importing ? 'Choose a sheet and its XML' : 'Choose sprites'} />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div role="group" aria-label="What to do" className="flex flex-wrap gap-1.5">
+                {(['pack', 'import'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="toggle"
+                    aria-pressed={mode === m}
+                    disabled={working}
+                    onClick={() => changeMode(m)}
+                  >
+                    {m === 'pack' ? 'Pack sprites' : 'Fix up a sheet'}
+                  </button>
+                ))}
+              </div>
+              {spriteCount > 0 && (packed || !importing) && (
+                <p className="text-sm text-muted tabular-nums">
+                  {count(spriteCount, 'sprite')}
+                  {duplicates !== undefined &&
+                    packed?.deduplicate &&
+                    ` · ${duplicates > 0 ? `${count(duplicates, 'duplicate')} removed` : 'no duplicates found'}`}
+                </p>
+              )}
+            </div>
+
+            {working ? (
+              <div className="grid min-h-[320px] place-content-center justify-items-center gap-2 font-bold">
+                <Blob mood="squashing" className="w-24" />
+                Packing…
+              </div>
+            ) : packed ? (
+              <SheetPreview sheets={packed.sheets} />
+            ) : empty ? (
+              <SpriteDropZone mode={mode} dragging={isDragActive} onOpen={open} />
+            ) : importing ? (
+              <ImportFiles sheet={sheet} xml={xml} onOpen={open} />
+            ) : (
+              <SpriteGrid sprites={sprites} onRemove={removeSprite} />
+            )}
+          </div>
+
+          {!empty && !working && (
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
+              {packed ? (
+                <button type="button" onClick={clearPacked} className="text-link font-semibold">
+                  {importing ? 'Change files' : 'Change sprites'}
+                </button>
+              ) : (
+                !importing && (
+                  <button type="button" onClick={open} className="text-link font-semibold">
+                    Add more sprites
+                  </button>
+                )
+              )}
+              <button type="button" onClick={startOver} className="text-link font-semibold">
+                Start over
+              </button>
+            </div>
+          )}
+
+          {rejected.length > 0 && (
+            <div role="alert" className="note mt-5 bg-bad-bg">
+              <strong className="block">We left out {count(rejected.length, 'file')}.</strong>
+              <span className="rr-mask break-all">{rejected.slice(0, 5).join(', ')}</span>
+              {rejected.length > 5 && ` and ${rejected.length - 5} more`} won&apos;t work here. Use PNG, WebP, JPEG or GIF
+              {importing && ', plus the XML'}.
+            </div>
+          )}
+          {repeated.length > 0 && (
+            <div role="status" className="note mt-5">
+              <strong className="block">Some sprites share a name.</strong>
+              <span className="rr-mask break-all">{repeated.slice(0, 5).join(', ')}</span>
+              {repeated.length > 5 && ` and ${repeated.length - 5} more`}: exports find sprites by name, so these can get mixed
+              up. Rename them first, or remove the extras.
+            </div>
+          )}
+          {tooMany && (
+            <div role="alert" className="note mt-5 bg-bad-bg">
+              <strong className="block">That&apos;s more than 1,000 sprites.</strong>
+              We can pack 1,000 at a time. Remove {files.length - MAX_SPRITES}, or pack them in batches.
+            </div>
+          )}
+          {tooBig && (
+            <div role="alert" className="note mt-5 bg-bad-bg">
+              <strong className="block">That&apos;s over 20 MB.</strong>
+              {importing ? 'The sheet and its XML are' : 'Together these sprites are'} {formatBytes(uploadSize(files))}, and we
+              can take 20 MB at a time. {importing ? 'Try a smaller sheet.' : 'Remove a few, or pack them in batches.'}
+            </div>
+          )}
+
+          {packed && !working && (
+            <>
+              {partial.length > 0 && (
+                <div className="note mt-5">
+                  <strong className="block">Some exports only cover the first sheet.</strong>
+                  {partial.map(exportLabel).join(', ')} can describe one sheet at a time. Raise the max size to fit everything
+                  on one, or use JSON, CSS, XML or CSV.
+                </div>
+              )}
+              {packed.result.resizedSprites && packed.result.resizedSprites.length > 0 && (
+                <div className="note mt-5">
+                  <strong className="block">We shrank {count(packed.result.resizedSprites.length, 'giant sprite')}.</strong>
+                  <ul className="tabular-nums">
+                    {packed.result.resizedSprites.map((s, i) => (
+                      <li key={i}>
+                        <span className="rr-mask break-all">{s.spriteName}</span>: {s.originalWidth} × {s.originalHeight} to{' '}
+                        {s.newWidth} × {s.newHeight}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <FileList
+                sheets={packed.sheets}
+                data={packed.data}
+                onDownloadSheet={(s) => download('sheet', [() => saveSheet(s)])}
+                onDownloadData={(f) => download('format', [() => saveData(f)])}
+              />
+            </>
+          )}
         </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h3 className="font-semibold mb-2">Sprite Deduplication</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Pixel-perfect duplicate detection removes identical frames from existing spritesheets, achieving 70-75% reduction on typical game sprites.
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h3 className="font-semibold mb-2">Multiple Formats</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Export sprite coordinates in JSON, Sparrow XML, CSS, Unity, Godot, Cocos2d formats - all from a single operation.
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-          <h3 className="font-semibold mb-2">Atlas Splitting</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Automatically splits large sprite sets into multiple sheets when they exceed max dimensions, with full metadata support.
-          </p>
-        </div>
+
+        <aside aria-label="Packing settings" className="min-w-0 rounded-panel bg-panel px-5 pt-5">
+          <SpritesheetControls
+            mode={mode}
+            options={options}
+            onChange={setOptions}
+            deduplicate={deduplicate}
+            onDeduplicateChange={setDeduplicate}
+            disabled={working}
+          />
+
+          <div className="-mx-5 flex flex-col gap-2.5 rounded-b-panel border-t bg-panel px-5 pt-4 pb-5 tab:sticky tab:bottom-0 tab:z-10">
+            {facts.length > 0 && (
+              <p className="flex justify-between gap-3 text-sm text-muted tabular-nums">
+                {facts.map((fact) => (
+                  <span key={fact}>{fact}</span>
+                ))}
+              </p>
+            )}
+
+            {change && !working && !error && (
+              <p className="text-[15px]">
+                <strong className={grew ? 'text-bad' : change.kind === 'smaller' ? 'text-good' : ''}>{change.label}</strong>{' '}
+                <span className="text-muted tabular-nums">
+                  {formatBytes(sheet?.file.size ?? 0)} to {formatBytes(newSize)}
+                </span>
+              </p>
+            )}
+
+            {packed && !working && !error ? (
+              <>
+                {grew ? (
+                  <>
+                    <div className="flex gap-2.5">
+                      <button type="button" onClick={startOver} className="btn btn-ghost btn-sm flex-1">
+                        Keep my original
+                      </button>
+                      {fix && (
+                        <button type="button" onClick={() => run(fix.options)} className="btn btn-ghost btn-sm flex-1">
+                          {fix.label}
+                        </button>
+                      )}
+                    </div>
+                    <button type="button" onClick={downloadAll} className="btn btn-ink">
+                      Download anyway
+                    </button>
+                  </>
+                ) : (
+                  <div className="action-bar">
+                    <button type="button" onClick={downloadAll} className="btn btn-primary w-full">
+                      Download {count(fileCount, 'file')}
+                    </button>
+                  </div>
+                )}
+                {(!grew || changed) && (
+                  <button type="button" onClick={() => run()} disabled={!changed || !ready} className="btn btn-ghost btn-sm">
+                    Pack again
+                  </button>
+                )}
+                {downloaded && !grew && (
+                  <p className="flex items-center gap-3 text-[15px]">
+                    <Blob className="w-10 shrink-0" />
+                    <span>
+                      Want to buy the blob a snack?{' '}
+                      <a
+                        href="https://buymeacoffee.com/keif"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-umami-event="donate_clicked"
+                        data-umami-event-location="spritesheet"
+                        className="text-link font-semibold"
+                      >
+                        Chip in
+                      </a>
+                    </span>
+                  </p>
+                )}
+              </>
+            ) : (
+              <div className={empty ? undefined : 'action-bar'}>
+                <button type="button" onClick={() => run()} disabled={!ready || working} className="btn btn-primary w-full">
+                  {working
+                    ? 'Packing…'
+                    : error
+                      ? 'Try again'
+                      : importing
+                        ? 'Fix up this sheet'
+                        : sprites.length > 0
+                          ? `Pack ${count(sprites.length, 'sprite')}`
+                          : 'Pack sprites'}
+                </button>
+              </div>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );
