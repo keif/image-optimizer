@@ -98,7 +98,6 @@ export default function SpritesheetPage() {
   const tooBig = isTooBig(files);
   const tooMany = files.length > MAX_SPRITES;
   const repeated = importing ? [] : repeatedNames(files);
-  const ready = (importing ? Boolean(sheet && xml) : !empty) && !tooBig && !tooMany && options.outputFormats.length > 0;
 
   const clearPacked = () => {
     setPacked(null);
@@ -107,7 +106,6 @@ export default function SpritesheetPage() {
   };
 
   const onDrop = (accepted: File[], rejections: FileRejection[]) => {
-    if (working) return;
     setRejected(
       rejections.filter(({ errors }) => errors.some((e) => e.code === ErrorCode.FileInvalidType)).map(({ file }) => file.name)
     );
@@ -115,7 +113,8 @@ export default function SpritesheetPage() {
 
     clearPacked();
     if (!importing) {
-      setSprites([...sprites, ...accepted.map(picture)]);
+      const added = accepted.map(picture);
+      setSprites((current) => [...current, ...added]);
       return;
     }
     const newSheet = accepted.find((f) => !isXml(f));
@@ -128,12 +127,25 @@ export default function SpritesheetPage() {
   };
 
   // The whole canvas takes drops, so more sprites can be added at any point.
-  const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, open, isDragActive, isProcessing: reading } = useDropzone({
     onDrop,
+    disabled: working,
     accept: importing ? { ...IMAGES, ...XML } : IMAGES,
     noClick: true,
     noKeyboard: true,
   });
+
+  // A dropped folder can take a while to read. Packing waits for it, or the sheet would miss those files.
+  const ready =
+    !reading &&
+    (importing ? Boolean(sheet && xml) : !empty) &&
+    !tooBig &&
+    !tooMany &&
+    options.outputFormats.length > 0;
+  // Opening the file picker clears `reading`, so that waits too.
+  const choose = () => {
+    if (!reading) open();
+  };
 
   const run = async (withOptions: PackingOptions = options) => {
     setOptions(withOptions);
@@ -318,9 +330,9 @@ export default function SpritesheetPage() {
             ) : packed ? (
               <SheetPreview sheets={packed.sheets} />
             ) : empty ? (
-              <SpriteDropZone mode={mode} dragging={isDragActive} onOpen={open} />
+              <SpriteDropZone mode={mode} dragging={isDragActive} onOpen={choose} />
             ) : importing ? (
-              <ImportFiles sheet={sheet} xml={xml} onOpen={open} />
+              <ImportFiles sheet={sheet} xml={xml} onOpen={choose} />
             ) : (
               <SpriteGrid sprites={sprites} onRemove={removeSprite} />
             )}
@@ -334,7 +346,7 @@ export default function SpritesheetPage() {
                 </button>
               ) : (
                 !importing && (
-                  <button type="button" onClick={open} className="text-link font-semibold">
+                  <button type="button" onClick={choose} className="text-link font-semibold">
                     Add more sprites
                   </button>
                 )
@@ -444,7 +456,7 @@ export default function SpritesheetPage() {
                         Keep my original
                       </button>
                       {fix && (
-                        <button type="button" onClick={() => run(fix.options)} className="btn btn-ghost btn-sm flex-1">
+                        <button type="button" onClick={() => run(fix.options)} disabled={reading} className="btn btn-ghost btn-sm flex-1">
                           {fix.label}
                         </button>
                       )}
@@ -489,13 +501,15 @@ export default function SpritesheetPage() {
                 <button type="button" onClick={() => run()} disabled={!ready || working} className="btn btn-primary w-full">
                   {working
                     ? 'Packing…'
-                    : error
-                      ? 'Try again'
-                      : importing
-                        ? 'Fix up this sheet'
-                        : sprites.length > 0
-                          ? `Pack ${count(sprites.length, 'sprite')}`
-                          : 'Pack sprites'}
+                    : reading
+                      ? 'Adding files…'
+                      : error
+                        ? 'Try again'
+                        : importing
+                          ? 'Fix up this sheet'
+                          : sprites.length > 0
+                            ? `Pack ${count(sprites.length, 'sprite')}`
+                            : 'Pack sprites'}
                 </button>
               </div>
             )}
