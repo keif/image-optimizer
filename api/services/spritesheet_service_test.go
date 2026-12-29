@@ -7,10 +7,12 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // createTestSprite creates a simple test sprite with a specific color
@@ -1075,6 +1077,74 @@ func TestPackSprites_SplitAndLimits(t *testing.T) {
 					}
 				}
 			})
+		}
+	}
+}
+
+// TestCanvasCandidates checks that every candidate can hold the largest sprite, that equal areas
+// are tried squarest first, and that extreme limits don't loop forever.
+func TestCanvasCandidates(t *testing.T) {
+	for _, powerOfTwo := range []bool{false, true} {
+		candidates := canvasCandidates(200000, 300, 20, 4096, 4096, powerOfTwo)
+		if len(candidates) == 0 {
+			t.Fatalf("powerOfTwo=%v: no candidates", powerOfTwo)
+		}
+		for i, c := range candidates {
+			if c.X < 300 || c.Y < 20 || c.X > 4096 || c.Y > 4096 || c.X*c.Y < 200000 {
+				t.Errorf("powerOfTwo=%v: canvas %v can't hold the sprites or is over the limit", powerOfTwo, c)
+			}
+			if i == 0 {
+				continue
+			}
+			prev := candidates[i-1]
+			if prev.X*prev.Y > c.X*c.Y || prev.X*prev.Y == c.X*c.Y && prev.X+prev.Y > c.X+c.Y {
+				t.Errorf("powerOfTwo=%v: canvas %v comes before %v", powerOfTwo, prev, c)
+			}
+		}
+	}
+
+	for _, limit := range []int{1<<62 - 1, 1 << 62, math.MaxInt} {
+		done := make(chan struct{})
+		go func() {
+			canvasCandidates(100, 10, 10, limit, 256, true)
+			canvasCandidates(100, 10, 10, 256, limit, true)
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("limit %d never finished", limit)
+		}
+	}
+}
+
+// TestPackSprites_PowerOfTwoShape checks that a power-of-two sheet isn't a thin strip when a
+// square of the same area holds every sprite.
+func TestPackSprites_PowerOfTwoShape(t *testing.T) {
+	sprites := mixedTestSprites(300, 16, 32)
+	options := PackingOptions{MaxWidth: 4096, MaxHeight: 4096, Padding: 2, PowerOfTwo: true, PackingMode: "optimal", CompressionQuality: "fast"}
+	result, err := PackSprites(sprites, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkPacking(t, sprites, result, options)
+	if sheet := result.Sheets[0]; len(result.Sheets) != 1 || sheet.Width != 512 || sheet.Height != 512 {
+		t.Errorf("got %d sheets, first %dx%d, want one 512x512", len(result.Sheets), sheet.Width, sheet.Height)
+	}
+}
+
+// TestPruneFreeRectangles checks that pruning only the newly split rectangles leaves no free
+// rectangle inside another, which is what a full comparison would give.
+func TestPruneFreeRectangles(t *testing.T) {
+	packer := NewMaxRectsPacker(600, 600, 2)
+	for _, sprite := range mixedTestSprites(200, 8, 60) {
+		packer.Insert(sprite.Width, sprite.Height)
+		for i, a := range packer.FreeRects {
+			for j, b := range packer.FreeRects {
+				if i != j && packer.rectangleContains(a, b) {
+					t.Fatalf("free rectangle %v is inside %v", b, a)
+				}
+			}
 		}
 	}
 }

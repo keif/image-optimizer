@@ -151,28 +151,33 @@ func (p *MaxRectsPacker) Insert(width, height int) (Rectangle, bool) {
 	}
 
 	// Split free rectangles
-	p.splitFreeRectangles(usedRect)
-	p.pruneFreeRectangles()
+	p.pruneFreeRectangles(p.splitFreeRectangles(usedRect))
 	p.UsedRects = append(p.UsedRects, usedRect)
 
 	return bestRect, true
 }
 
-// splitFreeRectangles splits free rectangles when a new rectangle is placed
-func (p *MaxRectsPacker) splitFreeRectangles(usedRect Rectangle) {
-	newFreeRects := []Rectangle{}
+// splitFreeRectangles splits free rectangles when a new rectangle is placed. The result says,
+// for each free rectangle, whether this split created it.
+func (p *MaxRectsPacker) splitFreeRectangles(usedRect Rectangle) []bool {
+	newFreeRects := make([]Rectangle, 0, len(p.FreeRects)+4)
+	created := make([]bool, 0, len(p.FreeRects)+4)
 
 	for _, freeRect := range p.FreeRects {
 		if p.rectanglesIntersect(freeRect, usedRect) {
 			// Split the free rectangle
-			splits := p.splitRectangle(freeRect, usedRect)
-			newFreeRects = append(newFreeRects, splits...)
+			for _, split := range p.splitRectangle(freeRect, usedRect) {
+				newFreeRects = append(newFreeRects, split)
+				created = append(created, true)
+			}
 		} else {
 			newFreeRects = append(newFreeRects, freeRect)
+			created = append(created, false)
 		}
 	}
 
 	p.FreeRects = newFreeRects
+	return created
 }
 
 // splitRectangle splits a free rectangle based on the used rectangle
@@ -222,13 +227,15 @@ func (p *MaxRectsPacker) splitRectangle(freeRect, usedRect Rectangle) []Rectangl
 	return splits
 }
 
-// pruneFreeRectangles removes rectangles that are completely contained in others
-func (p *MaxRectsPacker) pruneFreeRectangles() {
-	pruned := []Rectangle{}
+// pruneFreeRectangles removes rectangles that are completely contained in others.
+// Only rectangles created by the last split need checking: the others already passed an earlier
+// prune, and a piece of a split rectangle can't contain one that the whole didn't.
+func (p *MaxRectsPacker) pruneFreeRectangles(created []bool) {
+	pruned := make([]Rectangle, 0, len(p.FreeRects))
 
 	for i := 0; i < len(p.FreeRects); i++ {
 		contained := false
-		for j := 0; j < len(p.FreeRects); j++ {
+		for j := 0; created[i] && j < len(p.FreeRects); j++ {
 			if i != j && p.rectangleContains(p.FreeRects[j], p.FreeRects[i]) {
 				contained = true
 				break
@@ -699,22 +706,30 @@ func layoutSheet(sprites []Sprite, canvasW, canvasH int, options PackingOptions,
 	return layout
 }
 
-// canvasCandidates lists canvases smaller than maxW x maxH that could hold paddedArea pixels,
-// smallest first. Power-of-two output rounds up anyway, so only power-of-two sides are tried.
-func canvasCandidates(paddedArea, maxW, maxH int, powerOfTwo bool) []image.Point {
+// canvasCandidates lists canvases smaller than maxW x maxH that are at least minW x minH and could
+// hold paddedArea pixels, smallest first and squarest first among equal areas. Power-of-two output
+// rounds up anyway, so only power-of-two sides are tried.
+func canvasCandidates(paddedArea, minW, minH, maxW, maxH int, powerOfTwo bool) []image.Point {
 	candidates := []image.Point{}
 	add := func(w, h int) {
 		c := image.Pt(minInt(w, maxW), minInt(h, maxH))
-		if c.X*c.Y < paddedArea || c == image.Pt(maxW, maxH) {
+		if c.X < minW || c.Y < minH || c.X*c.Y < paddedArea || c == image.Pt(maxW, maxH) {
 			return
 		}
 		candidates = append(candidates, c)
 	}
 
 	if powerOfTwo {
-		for w := 1; w < maxW*2; w *= 2 {
-			for h := 1; h < maxH*2; h *= 2 {
+		// Stop at the limit or on overflow, so huge limits can't loop forever
+		for w := nextPowerOfTwo(minW); w > 0; w *= 2 {
+			for h := nextPowerOfTwo(minH); h > 0; h *= 2 {
 				add(w, h)
+				if h >= maxH {
+					break
+				}
+			}
+			if w >= maxW {
+				break
 			}
 		}
 	} else {
@@ -725,7 +740,11 @@ func canvasCandidates(paddedArea, maxW, maxH int, powerOfTwo bool) []image.Point
 	}
 
 	sort.SliceStable(candidates, func(i, j int) bool {
-		return candidates[i].X*candidates[i].Y < candidates[j].X*candidates[j].Y
+		a, b := candidates[i], candidates[j]
+		if a.X*a.Y != b.X*b.Y {
+			return a.X*a.Y < b.X*b.Y
+		}
+		return a.X+a.Y < b.X+b.Y
 	})
 	return candidates
 }
@@ -739,12 +758,14 @@ func bestLayout(sprites []Sprite, maxW, maxH int, options PackingOptions) *sheet
 		return best
 	}
 
-	paddedArea := 0
+	paddedArea, minW, minH := 0, 0, 0
 	for _, sprite := range sprites {
-		paddedArea += (sprite.Width + options.Padding*2) * (sprite.Height + options.Padding*2)
+		w, h := sprite.Width+options.Padding*2, sprite.Height+options.Padding*2
+		paddedArea += w * h
+		minW, minH = maxInt(minW, w), maxInt(minH, h)
 	}
 
-	for _, canvas := range canvasCandidates(paddedArea, maxW, maxH, options.PowerOfTwo) {
+	for _, canvas := range canvasCandidates(paddedArea, minW, minH, maxW, maxH, options.PowerOfTwo) {
 		layout := layoutSheet(sprites, canvas.X, canvas.Y, options, true)
 		if layout == nil {
 			continue
