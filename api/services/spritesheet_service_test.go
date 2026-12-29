@@ -1148,3 +1148,24 @@ func TestPruneFreeRectangles(t *testing.T) {
 		}
 	}
 }
+
+// TestPackSprites_PowerOfTwoOddLimit checks that a limit that isn't a power of two doesn't produce
+// sheets cut off at that limit when a real power-of-two sheet holds every sprite.
+func TestPackSprites_PowerOfTwoOddLimit(t *testing.T) {
+	for _, tc := range []struct{ count, limit int }{{24, 1000}, {60, 1000}, {250, 3000}, {500, 6000}, {1000, 12288}} {
+		t.Run(fmt.Sprintf("%d sprites, limit %d", tc.count, tc.limit), func(t *testing.T) {
+			sprites := mixedTestSprites(tc.count, 4, 63)
+			options := PackingOptions{MaxWidth: tc.limit, MaxHeight: tc.limit, Padding: 2, PowerOfTwo: true, CompressionQuality: "fast"}
+			result, err := PackSprites(sprites, options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkPacking(t, sprites, result, options)
+			for _, sheet := range result.Sheets {
+				if nextPowerOfTwo(sheet.Width) != sheet.Width || nextPowerOfTwo(sheet.Height) != sheet.Height {
+					t.Errorf("sheet %dx%d is not a power of two", sheet.Width, sheet.Height)
+				}
+			}
+		})
+	}
+}

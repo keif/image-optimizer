@@ -720,16 +720,11 @@ func canvasCandidates(paddedArea, minW, minH, maxW, maxH int, powerOfTwo bool) [
 	}
 
 	if powerOfTwo {
-		// Stop at the limit or on overflow, so huge limits can't loop forever
-		for w := nextPowerOfTwo(minW); w > 0; w *= 2 {
-			for h := nextPowerOfTwo(minH); h > 0; h *= 2 {
+		// Sides above the limit are skipped, not capped: a capped side wouldn't be a power of two.
+		// The > 0 checks stop on overflow, so huge limits can't loop forever.
+		for w := nextPowerOfTwo(minW); w > 0 && w <= maxW; w *= 2 {
+			for h := nextPowerOfTwo(minH); h > 0 && h <= maxH; h *= 2 {
 				add(w, h)
-				if h >= maxH {
-					break
-				}
-			}
-			if w >= maxW {
-				break
 			}
 		}
 	} else {
