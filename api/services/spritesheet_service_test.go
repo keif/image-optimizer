@@ -3,13 +3,16 @@ package services
 import (
 	"bytes"
 	"encoding/xml"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // createTestSprite creates a simple test sprite with a specific color
@@ -954,4 +957,215 @@ func TestSelectiveTrimming(t *testing.T) {
 			}
 		}
 	})
+}
+
+// mixedTestSprites returns n sprites with varied sides in [minSide, maxSide].
+func mixedTestSprites(n, minSide, maxSide int) []Sprite {
+	span := maxSide - minSide + 1
+	sprites := make([]Sprite, n)
+	for i := range sprites {
+		sprites[i] = createTestSprite(fmt.Sprintf("sprite_%04d", i),
+			minSide+(i*37)%span, minSide+(i*53)%span, color.RGBA{R: uint8(i), G: 120, B: 200, A: 255})
+	}
+	return sprites
+}
+
+// checkPacking verifies that every sprite is placed exactly once, inside its sheet, at least
+// 2*Padding away from its neighbours, and that sheets respect the size limits.
+func checkPacking(t *testing.T, sprites []Sprite, result *PackingResult, options PackingOptions) {
+	t.Helper()
+	seen := map[int]bool{}
+	for si, sheet := range result.Sheets {
+		if options.MaxWidth > 0 && sheet.Width > options.MaxWidth || options.MaxHeight > 0 && sheet.Height > options.MaxHeight {
+			t.Errorf("sheet %d is %dx%d, over the %dx%d limit", si, sheet.Width, sheet.Height, options.MaxWidth, options.MaxHeight)
+		}
+		gap := options.Padding * 2
+		for i, a := range sheet.Sprites {
+			if seen[a.OriginalIndex] {
+				t.Errorf("sprite %s placed twice", a.Name)
+			}
+			seen[a.OriginalIndex] = true
+			if a.X < options.Padding || a.Y < options.Padding || a.X+a.Width > sheet.Width || a.Y+a.Height > sheet.Height {
+				t.Errorf("sprite %s at %d,%d is outside sheet %d or its padding", a.Name, a.X, a.Y, si)
+			}
+			for _, b := range sheet.Sprites[i+1:] {
+				if a.X < b.X+b.Width+gap && b.X < a.X+a.Width+gap && a.Y < b.Y+b.Height+gap && b.Y < a.Y+a.Height+gap {
+					t.Errorf("sprites %s and %s are closer than %dpx", a.Name, b.Name, gap)
+				}
+			}
+		}
+	}
+	if len(seen) != len(sprites) {
+		t.Errorf("placed %d of %d sprites", len(seen), len(sprites))
+	}
+}
+
+// TestPackSprites_Fill checks that a generous size limit doesn't scatter sprites over a big canvas.
+func TestPackSprites_Fill(t *testing.T) {
+	small := make([]Sprite, 1000)
+	for i := range small {
+		small[i] = createTestSprite(fmt.Sprintf("tiny_%04d", i), 8, 8, color.RGBA{R: uint8(i), A: 255})
+	}
+
+	cases := []struct {
+		name       string
+		sprites    []Sprite
+		maxW, maxH int
+		minFill    float64
+	}{
+		{"24 mixed sprites", mixedTestSprites(24, 48, 128), 2048, 2048, 0.75},
+		{"1000 tiny sprites", small, 2048, 2048, 0.90},
+		{"narrow limit", small, 256, 4096, 0.90},
+		{"short limit", small, 4096, 256, 0.90},
+	}
+	for _, tc := range cases {
+		for _, mode := range []string{"smart", "preserve", "optimal"} {
+			t.Run(tc.name+"/"+mode, func(t *testing.T) {
+				options := PackingOptions{MaxWidth: tc.maxW, MaxHeight: tc.maxH, PackingMode: mode, CompressionQuality: "fast"}
+				result, err := PackSprites(tc.sprites, options)
+				if err != nil {
+					t.Fatal(err)
+				}
+				checkPacking(t, tc.sprites, result, options)
+				if len(result.Sheets) != 1 {
+					t.Fatalf("got %d sheets, want 1", len(result.Sheets))
+				}
+				sheet := result.Sheets[0]
+				t.Logf("%dx%d, %.1f%% filled", sheet.Width, sheet.Height, sheet.Efficiency*100)
+				if sheet.Efficiency < tc.minFill {
+					t.Errorf("fill %.1f%%, want at least %.0f%%", sheet.Efficiency*100, tc.minFill*100)
+				}
+			})
+		}
+	}
+}
+
+// TestPackSprites_SplitAndLimits checks multi-sheet splitting, power-of-two sizes and padding.
+// maxSheets is the number of sheets needed before smaller canvases were tried.
+func TestPackSprites_SplitAndLimits(t *testing.T) {
+	sprites := mixedTestSprites(24, 48, 128)
+	cases := []struct {
+		name      string
+		options   PackingOptions
+		maxSheets int
+	}{
+		{"split", PackingOptions{MaxWidth: 256, MaxHeight: 256}, 4},
+		{"split with padding", PackingOptions{MaxWidth: 256, MaxHeight: 256, Padding: 2}, 5},
+		{"power of two", PackingOptions{MaxWidth: 2048, MaxHeight: 2048, PowerOfTwo: true, Padding: 2}, 1},
+		{"power of two narrow", PackingOptions{MaxWidth: 256, MaxHeight: 4096, PowerOfTwo: true}, 1},
+		{"power of two split", PackingOptions{MaxWidth: 256, MaxHeight: 256, PowerOfTwo: true}, 4},
+		{"padding", PackingOptions{MaxWidth: 2048, MaxHeight: 2048, Padding: 8}, 1},
+	}
+	for _, tc := range cases {
+		for _, mode := range []string{"smart", "preserve", "optimal"} {
+			t.Run(tc.name+"/"+mode, func(t *testing.T) {
+				options := tc.options
+				options.PackingMode = mode
+				options.CompressionQuality = "fast"
+				result, err := PackSprites(sprites, options)
+				if err != nil {
+					t.Fatal(err)
+				}
+				checkPacking(t, sprites, result, options)
+				t.Logf("%d sheets, first %dx%d", len(result.Sheets), result.Sheets[0].Width, result.Sheets[0].Height)
+				if len(result.Sheets) > tc.maxSheets {
+					t.Errorf("got %d sheets, want at most %d", len(result.Sheets), tc.maxSheets)
+				}
+				for _, sheet := range result.Sheets {
+					if options.PowerOfTwo && (nextPowerOfTwo(sheet.Width) != sheet.Width || nextPowerOfTwo(sheet.Height) != sheet.Height) {
+						t.Errorf("sheet %dx%d is not a power of two", sheet.Width, sheet.Height)
+					}
+				}
+			})
+		}
+	}
+}
+
+// TestCanvasCandidates checks that every candidate can hold the largest sprite, that equal areas
+// are tried squarest first, and that extreme limits don't loop forever.
+func TestCanvasCandidates(t *testing.T) {
+	for _, powerOfTwo := range []bool{false, true} {
+		candidates := canvasCandidates(200000, 300, 20, 4096, 4096, powerOfTwo)
+		if len(candidates) == 0 {
+			t.Fatalf("powerOfTwo=%v: no candidates", powerOfTwo)
+		}
+		for i, c := range candidates {
+			if c.X < 300 || c.Y < 20 || c.X > 4096 || c.Y > 4096 || c.X*c.Y < 200000 {
+				t.Errorf("powerOfTwo=%v: canvas %v can't hold the sprites or is over the limit", powerOfTwo, c)
+			}
+			if i == 0 {
+				continue
+			}
+			prev := candidates[i-1]
+			if prev.X*prev.Y > c.X*c.Y || prev.X*prev.Y == c.X*c.Y && prev.X+prev.Y > c.X+c.Y {
+				t.Errorf("powerOfTwo=%v: canvas %v comes before %v", powerOfTwo, prev, c)
+			}
+		}
+	}
+
+	for _, limit := range []int{1<<62 - 1, 1 << 62, math.MaxInt} {
+		done := make(chan struct{})
+		go func() {
+			canvasCandidates(100, 10, 10, limit, 256, true)
+			canvasCandidates(100, 10, 10, 256, limit, true)
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("limit %d never finished", limit)
+		}
+	}
+}
+
+// TestPackSprites_PowerOfTwoShape checks that a power-of-two sheet isn't a thin strip when a
+// square of the same area holds every sprite.
+func TestPackSprites_PowerOfTwoShape(t *testing.T) {
+	sprites := mixedTestSprites(300, 16, 32)
+	options := PackingOptions{MaxWidth: 4096, MaxHeight: 4096, Padding: 2, PowerOfTwo: true, PackingMode: "optimal", CompressionQuality: "fast"}
+	result, err := PackSprites(sprites, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkPacking(t, sprites, result, options)
+	if sheet := result.Sheets[0]; len(result.Sheets) != 1 || sheet.Width != 512 || sheet.Height != 512 {
+		t.Errorf("got %d sheets, first %dx%d, want one 512x512", len(result.Sheets), sheet.Width, sheet.Height)
+	}
+}
+
+// TestPruneFreeRectangles checks that pruning only the newly split rectangles leaves no free
+// rectangle inside another, which is what a full comparison would give.
+func TestPruneFreeRectangles(t *testing.T) {
+	packer := NewMaxRectsPacker(600, 600, 2)
+	for _, sprite := range mixedTestSprites(200, 8, 60) {
+		packer.Insert(sprite.Width, sprite.Height)
+		for i, a := range packer.FreeRects {
+			for j, b := range packer.FreeRects {
+				if i != j && packer.rectangleContains(a, b) {
+					t.Fatalf("free rectangle %v is inside %v", b, a)
+				}
+			}
+		}
+	}
+}
+
+// TestPackSprites_PowerOfTwoOddLimit checks that a limit that isn't a power of two doesn't produce
+// sheets cut off at that limit when a real power-of-two sheet holds every sprite.
+func TestPackSprites_PowerOfTwoOddLimit(t *testing.T) {
+	for _, tc := range []struct{ count, limit int }{{24, 1000}, {60, 1000}, {250, 3000}, {500, 6000}, {1000, 12288}} {
+		t.Run(fmt.Sprintf("%d sprites, limit %d", tc.count, tc.limit), func(t *testing.T) {
+			sprites := mixedTestSprites(tc.count, 4, 63)
+			options := PackingOptions{MaxWidth: tc.limit, MaxHeight: tc.limit, Padding: 2, PowerOfTwo: true, CompressionQuality: "fast"}
+			result, err := PackSprites(sprites, options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkPacking(t, sprites, result, options)
+			for _, sheet := range result.Sheets {
+				if nextPowerOfTwo(sheet.Width) != sheet.Width || nextPowerOfTwo(sheet.Height) != sheet.Height {
+					t.Errorf("sheet %dx%d is not a power of two", sheet.Width, sheet.Height)
+				}
+			}
+		})
+	}
 }
