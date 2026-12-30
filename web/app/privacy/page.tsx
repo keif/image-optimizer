@@ -221,7 +221,26 @@ export default function PrivacyPage() {
                 >
                   how Google uses information from sites that use its services
                 </a>
-                . You can block or delete these cookies in your browser settings.
+                . Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this
+                site or other sites. You can opt out of personalized advertising in{' '}
+                <a
+                  href="https://www.google.com/settings/ads"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-600 dark:text-purple-400 hover:underline"
+                >
+                  Google&apos;s Ads Settings
+                </a>
+                , or opt out of other vendors&apos; cookies at{' '}
+                <a
+                  href="https://www.aboutads.info/choices/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-purple-600 dark:text-purple-400 hover:underline"
+                >
+                  aboutads.info
+                </a>
+                . You can also block or delete these cookies in your browser settings.
               </li>
               <li>
                 <strong>Hetzner Cloud:</strong> Our hosting provider (Germany-based). Our servers, including
@@ -293,7 +312,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-8 text-sm text-gray-500 dark:text-gray-400">
-          <p>Last updated: December 23, 2026</p>
+          <p>Last updated: December 30, 2026</p>
         </div>
       </div>
     </div>

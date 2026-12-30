@@ -34,7 +34,7 @@ export default function WhatAreSpriteSheets() {
             Sprite sheets are one of those timeless developer tricks — born in 8-bit arcades, still powering modern web apps and games today. Whether you're shaving milliseconds off your page loads or animating a pixel-perfect character, this guide will show you exactly how and why they work.
           </p>
           <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Published on October 22, 2024
+            Published on October 22, 2025
           </div>
         </header>
 

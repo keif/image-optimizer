@@ -6,7 +6,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { ADSENSE_SLOTS } from "@/lib/adsense";
 export const metadata: Metadata = {
   title: "Sprite Sheets vs Individual Images: Performance Analysis",
-  description: "Performance comparison of sprite sheets vs individual images for web and game development. Includes benchmarks, memory analysis, and HTTP/2 considerations.",
+  description: "Performance comparison of sprite sheets vs individual images for web and game development. Covers requests, file size, memory, and HTTP/2.",
 };
 export default function SpriteSheetVsIndividualImages() {
   return (
@@ -32,7 +32,7 @@ export default function SpriteSheetVsIndividualImages() {
             The debate is alive and well, and the answer might surprise you.
           </p>
           <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Published on October 22, 2024
+            Published on October 22, 2025
           </div>
         </header>
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
@@ -44,7 +44,7 @@ export default function SpriteSheetVsIndividualImages() {
           Then HTTP/2, HTTP/3, and better image formats changed the game. Some developers ditched sprite sheets entirely. Game developers mostly stuck with them. Now nobody agrees on what's "best."
         </p>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          So what's the real answer? We'll dig into the data—network performance, memory usage, rendering speed, and workflow trade-offs. Benchmarks, case studies, and a decision matrix to help you pick the right approach.
+          So what's the real answer? We'll look at network requests, file size, memory, rendering and workflow, then end with a table to help you pick.
         </p>
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Network Performance: Old Rules vs New Realities</h2>
@@ -56,58 +56,19 @@ export default function SpriteSheetVsIndividualImages() {
           <li>30 separate TCP connections (or waiting in queue)</li>
           <li>30 separate HTTP request/response round trips</li>
           <li>30 × (DNS lookup + TCP handshake + TLS handshake) overhead</li>
-          <li>Total time: 2-5 seconds on slow connections</li>
         </ul>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          With a sprite sheet, all those requests collapsed into one. Suddenly, load times dropped from seconds to milliseconds. Sprite sheets were 5-10x faster. End of story.
+          With a sprite sheet, all those requests collapsed into one. One round trip instead of thirty.
         </p>
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">HTTP/2 and Multiplexing: The Game Changes</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           But that was before multiplexing changed everything. HTTP/2 lets browsers send dozens of requests at once—no more waiting in line. Suddenly, individual images could compete.
         </p>
-        <div className="not-prose my-8 overflow-x-auto">
-          <table className="min-w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-            <thead>
-              <tr className="bg-gray-100 dark:bg-gray-700">
-                <th className="px-4 py-3 text-left border-b border-gray-200 dark:border-gray-600">Scenario</th>
-                <th className="px-4 py-3 text-left border-b border-gray-200 dark:border-gray-600">HTTP/1.1</th>
-                <th className="px-4 py-3 text-left border-b border-gray-200 dark:border-gray-600">HTTP/2</th>
-                <th className="px-4 py-3 text-left border-b border-gray-200 dark:border-gray-600">Winner</th>
-              </tr>
-            </thead>
-            <tbody className="text-sm">
-              <tr>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">10 small icons</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">1.8s individual / 0.3s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">0.4s individual / 0.3s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Tie</td>
-              </tr>
-              <tr className="bg-gray-50 dark:bg-gray-800">
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">30 medium icons</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">4.2s individual / 0.6s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">0.9s individual / 0.6s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">100 game sprites</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">15s+ individual / 1.2s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">3.5s individual / 1.2s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite</td>
-              </tr>
-              <tr className="bg-gray-50 dark:bg-gray-800">
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Character animation (60 frames)</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">12s+ individual / 0.8s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">2.5s individual / 0.8s sprite</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
         <blockquote className="border-l-4 border-purple-500 pl-4 italic text-gray-600 dark:text-gray-400 my-6">
           <strong>Pro Tip:</strong> HTTP/2 narrows the gap, but large sprite sheets still win for heavy asset loads and games.
         </blockquote>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Key Insight:</strong> HTTP/2 reduces but doesn't eliminate the sprite sheet advantage. For 30+ images or game assets, sprite sheets still load 2-3x faster.
+          <strong>Key Insight:</strong> HTTP/2 reduces but doesn't eliminate the sprite sheet advantage. The more small files you have, the more one sheet helps. Measure your own page before you decide.
         </p>
 
         <ArticleFigure
@@ -124,14 +85,9 @@ export default function SpriteSheetVsIndividualImages() {
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           On mobile, latency changes the game again. Even with HTTP/2, every round trip hurts. Sprite sheets keep their edge, especially as your image count grows.
         </p>
-        <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li><strong>3G network (200ms latency):</strong> Sprite sheets 4-6x faster for 20+ images</li>
-          <li><strong>4G network (50ms latency):</strong> Sprite sheets 2-3x faster for 20+ images</li>
-          <li><strong>5G network (10ms latency):</strong> Sprite sheets 1.5-2x faster for 30+ images</li>
-        </ul>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          Mobile users—who represent 60-70% of web traffic—benefit significantly from sprite
-          sheets even in the HTTP/2 era.
+          The slower the connection, the more each extra request costs, so test on a throttled mobile profile
+          and not only on your desk.
         </p>
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Compression and File Size: The Hidden Advantage</h2>
@@ -140,30 +96,31 @@ export default function SpriteSheetVsIndividualImages() {
           <strong>Pro Tip:</strong> Sprite sheets aren't just about requests—they save disk space too.
         </blockquote>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          PNG compression works better on larger images because the compression algorithm can find
-          more patterns across the entire sheet. Real-world example with 30 icons (32×32px each):
+          Packing small PNGs together saves bytes, because each separate file repeats its own header and
+          palette. We checked with the eight-icon sheet from{" "}
+          <Link href="/articles/what-are-sprite-sheets" className="text-purple-600 dark:text-purple-400 hover:underline">
+            our sprite sheet guide
+          </Link>
+          , saved as optimized PNGs:
         </p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li><strong>30 individual PNGs:</strong> 45 KB total (1.5 KB each on average)</li>
-          <li><strong>One sprite sheet (256×128px):</strong> 28 KB total</li>
-          <li><strong>Savings:</strong> 38% smaller with sprite sheet</li>
+          <li><strong>Eight separate 96×96 PNGs:</strong> 3,132 bytes</li>
+          <li><strong>One 384×192 sheet:</strong> 1,660 bytes, 47% smaller</li>
         </ul>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          This advantage increases with the number of sprites. 100 sprites might see 40-50%
-          file size reduction when combined into a sprite sheet.
+          These icons are tiny, so the repeated overhead is a big share of each file. Expect a smaller gain
+          with larger, more detailed sprites.
         </p>
-        <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">WebP and AVIF: Narrower Gap</h3>
+        <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">WebP: Smaller to Start With</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          Modern formats like WebP compress more efficiently, reducing the sprite sheet advantage:
+          The same eight icons saved as lossless WebP start out smaller:
         </p>
         <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li><strong>30 individual WebPs:</strong> 22 KB total</li>
-          <li><strong>One WebP sprite sheet:</strong> 18 KB total</li>
-          <li><strong>Savings:</strong> 18% smaller (vs 38% with PNG)</li>
+          <li><strong>Eight separate WebPs:</strong> 984 bytes</li>
+          <li><strong>One WebP sheet:</strong> 524 bytes, 47% smaller</li>
         </ul>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          WebP and AVIF reduce but don't eliminate the compression benefit. For game assets with
-          hundreds of sprites, the savings remain significant.
+          So changing format helps, and packing still helps on top of it.
         </p>
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">HTTP Request Overhead</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
@@ -262,16 +219,8 @@ export default function SpriteSheetVsIndividualImages() {
         </p>
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Canvas Rendering: Sprite Sheets Win Big</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          For Canvas games, rendering from sprite sheets is dramatically faster. Benchmark of
-          rendering 100 sprites at 60 FPS:
-        </p>
-        <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li><strong>100 individual images:</strong> ~35 FPS (can't maintain 60 FPS, visible stuttering)</li>
-          <li><strong>One sprite sheet:</strong> 60 FPS stable with 30% CPU headroom</li>
-        </ul>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          The difference comes from texture switching overhead and CPU/GPU synchronization.
-          Sprite sheets are non-negotiable for performant Canvas/WebGL games.
+          Switching textures costs time, so drawing many sprites from one sheet lets the renderer batch
+          them. That is why most Canvas and WebGL games pack their sprites.
         </p>
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
 
@@ -323,68 +272,6 @@ export default function SpriteSheetVsIndividualImages() {
           <li>Learning curve for sprite sheet tools</li>
         </ul>
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
-        <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Real-World Case Studies</h2>
-        <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Case Study 1: E-Commerce Product Icons (Web)</h3>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Scenario:</strong> 45 product feature icons (free shipping, returns, warranty, etc.)
-        </p>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Individual images approach:</strong>
-        </p>
-        <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li>File size: 67 KB total</li>
-          <li>Load time (HTTP/2, 4G): 1.2 seconds</li>
-          <li>Memory: 210 KB</li>
-        </ul>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Sprite sheet approach:</strong>
-        </p>
-        <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li>File size: 42 KB (38% smaller)</li>
-          <li>Load time (HTTP/2, 4G): 0.6 seconds (50% faster)</li>
-          <li>Memory: 145 KB (31% less)</li>
-        </ul>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Result:</strong> Sprite sheet improved Core Web Vitals (LCP by 0.6s) and reduced
-          page weight, contributing to 3% conversion rate improvement.
-        </p>
-        <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Case Study 2: Character Animation (Game)</h3>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Scenario:</strong> Friday Night Funkin-style rhythm game with 4 characters,
-          each with 60-frame idle and singing animations
-        </p>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Individual images approach (240 frames × 4 characters):</strong>
-        </p>
-        <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li>File size: 4.2 MB total</li>
-          <li>Load time: 8-12 seconds (unplayable delay)</li>
-          <li>Runtime: 15-25 FPS (texture switching bottleneck)</li>
-          <li>Memory: 180 MB decoded</li>
-        </ul>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Sprite sheet approach (4 sprite sheets):</strong>
-        </p>
-        <ul className="list-disc ml-6 space-y-2 text-gray-700 dark:text-gray-300 mb-6">
-          <li>File size: 2.8 MB (33% smaller)</li>
-          <li>Load time: 3-4 seconds (playable)</li>
-          <li>Runtime: 60 FPS stable</li>
-          <li>Memory: 120 MB decoded (33% less)</li>
-        </ul>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Result:</strong> Sprite sheets made the game playable. Individual frames were
-          literally impossible to use for smooth 60 FPS animation.
-        </p>
-        <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">Case Study 3: Icon Library (Web)</h3>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Scenario:</strong> 12 commonly-used icons in a web app
-        </p>
-        <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>Result:</strong> HTTP/2 made individual SVG files equivalent to an SVG sprite
-          sheet. The team chose individual SVGs for simpler workflow and tree-shaking (only
-          load icons actually used on each page).
-        </p>
-        <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
         <h2 className="text-3xl font-bold mt-12 mb-4 text-gray-900 dark:text-white">Quick Reference: Which Approach Fits Best?</h2>
         <div className="not-prose my-8 overflow-x-auto">
           <table className="min-w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
@@ -404,21 +291,21 @@ export default function SpriteSheetVsIndividualImages() {
               <tr className="bg-gray-50 dark:bg-gray-800">
                 <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">20-50 icons (web)</td>
                 <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite sheet</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Still 30-50% faster, especially mobile</td>
+                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Fewer requests, which helps most on mobile</td>
               </tr>
               <tr>
                 <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">50+ icons (web)</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite sheet (required)</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Dramatically faster, smaller, better UX</td>
+                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite sheet</td>
+                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">One request and one cache entry</td>
               </tr>
               <tr className="bg-gray-50 dark:bg-gray-800">
                 <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Character animation (game)</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite sheet (required)</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Only way to achieve 60 FPS</td>
+                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite sheet</td>
+                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Avoids a texture switch per frame</td>
               </tr>
               <tr>
                 <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Game assets (100+ sprites)</td>
-                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite sheets (required)</td>
+                <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">Sprite sheets</td>
                 <td className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">GPU texture efficiency essential</td>
               </tr>
               <tr className="bg-gray-50 dark:bg-gray-800">
@@ -440,7 +327,7 @@ export default function SpriteSheetVsIndividualImages() {
           The sprite sheet versus individual images debate doesn’t have a universal answer. It’s all about context.
         </p>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          <strong>For game development:</strong> Sprite sheets are essential. They’re the only way to hit 60 FPS, keep memory usage sane, and avoid GPU bottlenecks. Games like Friday Night Funkin simply wouldn’t work without them.
+          <strong>For game development:</strong> Sprite sheets are essential. They keep texture switches down and give you one file to load per character.
         </p>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           <strong>For web development:</strong> The answer is nuanced. HTTP/2 made individual images viable for small icon sets. But as soon as you scale up—or care about mobile—sprite sheets still deliver: faster loads, smaller files, and easier caching.

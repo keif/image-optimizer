@@ -35,7 +35,7 @@ export default function ImageFormatsGuide() {
             Let’s break down the most popular image formats for the web—what they’re good at, where they fall short, and how to pick the right one for your project.
           </p>
           <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Published on October 22, 2024
+            Published on October 22, 2025
           </div>
         </header>
 

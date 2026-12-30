@@ -6,6 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SocialLinks from "@/components/SocialLinks";
 import Analytics from "@/components/Analytics";
 import AdSenseLoader from "@/components/AdSenseLoader";
+import { ADSENSE_PUBLISHER_ID } from "@/lib/adsense";
 
 // Self-hosted at build time, so it also works in the standalone downloads.
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
@@ -13,6 +14,8 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans" });
 export const metadata: Metadata = {
   title: "Squish - Image Optimizer",
   description: "High-performance image optimization with format conversion, resizing, and quality control",
+  // AdSenseLoader adds the ad script in the browser, so this puts the publisher ID in the served HTML too.
+  other: { "google-adsense-account": ADSENSE_PUBLISHER_ID },
 };
 
 export default function RootLayout({

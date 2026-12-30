@@ -34,7 +34,7 @@ export default function WebPerformanceGuide() {
             A longform feature on why making your images lighter and smarter is the single best thing you can do for web performance.
           </p>
           <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Published on October 22, 2024
+            Published on October 22, 2025
           </div>
         </header>
 
@@ -68,7 +68,7 @@ export default function WebPerformanceGuide() {
           LCP measures how long it takes for the largest visible content element to appear on screen. For most sites, that's a hero image or banner. Google wants LCP under 2.5 seconds. One bloated image can push you into the 4–5 second danger zone.
         </p>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          Modern formats (WebP or AVIF), correct sizing, and preloading your LCP image can cut load times by 40–60%. I've seen sites go from 4.2s LCP to 1.8s just by switching their hero image from JPEG to AVIF and preloading it properly.
+          Modern formats (WebP or AVIF), correct sizing, and preloading your LCP image can cut load times by 40–60%.
         </p>
 
         <ArticleFigure
@@ -126,10 +126,10 @@ export default function WebPerformanceGuide() {
 
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">SEO and Search Rankings</h3>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          Google isn’t subtle about it: slow sites fall in the rankings, especially on mobile. Core Web Vitals (LCP, FID, CLS) are part of the algorithm. If your images drag down those scores, you’re handing your competitors an edge.
+          Google isn’t subtle about it: slow sites fall in the rankings, especially on mobile. Core Web Vitals (LCP, INP, CLS) are part of the algorithm. If your images drag down those scores, you’re handing your competitors an edge.
         </p>
         <blockquote className="border-l-4 border-purple-500 pl-4 italic text-gray-600 dark:text-gray-400 my-6">
-          Vodafone improved load time by 31%—mostly by optimizing images—and saw 8% more sales, 11% more page views, and higher rankings across key categories.
+          In a Vodafone A/B test, a page with a 31% better LCP brought in 8% more sales. The faster version resized and optimized images, and also moved rendering from the browser to the server.
         </blockquote>
 
         <h3 className="text-2xl font-semibold mt-8 mb-3 text-gray-800 dark:text-gray-200">User Engagement</h3>
@@ -140,7 +140,7 @@ export default function WebPerformanceGuide() {
           <li>Pages that load in 2 seconds see just 9% bounce. At 5 seconds, that jumps to 38%. By 10 seconds, you’ve lost 61% of visitors.</li>
         </ul>
         <blockquote className="border-l-4 border-purple-500 pl-4 italic text-gray-600 dark:text-gray-400 my-6">
-          The BBC found they lost 10% of users for every extra second of load time. Images were the main culprit—so they made optimization a top priority.
+          The BBC found they lost 10% of users for every extra second of load time.
         </blockquote>
 
         <hr className="my-12 border-t border-gray-300 dark:border-gray-700" />
