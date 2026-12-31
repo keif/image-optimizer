@@ -185,28 +185,12 @@ export default function OptimizationControls({ options, onChange, disabled, orig
           )}
 
           {format === 'webp' && (
-            <>
-              <Check
-                label="WebP lossless encoding"
-                hint="Keeps every pixel. Bigger for photos."
-                checked={options.lossless}
-                onChange={(lossless) => set({ lossless })}
-              />
-              <Range
-                label="Compression effort"
-                max={6}
-                value={options.effort ?? 4}
-                hint="Higher is smaller and slower."
-                onChange={(effort) => set({ effort })}
-              />
-              <Range
-                label="Encoding method"
-                max={6}
-                value={options.webpMethod ?? 4}
-                hint="Higher is smaller and slower."
-                onChange={(webpMethod) => set({ webpMethod })}
-              />
-            </>
+            <Check
+              label="WebP lossless encoding"
+              hint="Keeps every pixel. Bigger for photos."
+              checked={options.lossless}
+              onChange={(lossless) => set({ lossless })}
+            />
           )}
         </div>
       </details>

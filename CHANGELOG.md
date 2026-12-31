@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The "Compression effort" and "Encoding method" sliders for WebP in the web app. Neither changed the file. The API still accepts `effort` and `webpMethod`.
+
 ## [0.2.4] - 2026-12-31
 
 ### Added

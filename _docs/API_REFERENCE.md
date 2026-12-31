@@ -30,7 +30,8 @@ Key query params:
 - `width` / `height` (pixels, 0 = keep original, aspect ratio preserved)
 - `format` (`jpeg`, `png`, `webp`, `avif`, `gif`)
 - `returnImage` (`true` returns binary image, `false` returns JSON metadata)
-- Advanced knobs: JPEG (`progressive`, `subsample`, `smooth`, `optimizeCoding`), PNG (`compression`, `interlace`, `palette`, `oxipngLevel`), WebP (`lossless`, `effort`, `webpMethod`), `forceSRGB`
+- Advanced knobs: JPEG (`progressive`, `subsample`, `smooth`, `optimizeCoding`), PNG (`compression`, `interlace`, `palette`, `oxipngLevel`), WebP (`lossless`), `forceSRGB`
+- `effort` and `webpMethod` (0-6) are still accepted, but neither changes WebP output: bimg doesn't pass them to the encoder
 
 Example:
 
