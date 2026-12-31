@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- AVIF output no longer uses the slowest encoder speed. A 1400 × 924 photo that took 39 seconds takes about 4, for a file about 2% larger.
 - The web app sends each image to the API once. It used to send it twice, once for the sizes and once for the file, so every image was optimized twice and counted twice in the usage metrics and rate limits.
 - Rate limiting and security logs use each visitor's own address behind a reverse proxy. Previously all visitors shared one limit. Set `TRUSTED_PROXIES` to the proxy's address; forwarded headers from any other peer are ignored.
 
