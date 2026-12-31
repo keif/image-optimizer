@@ -155,20 +155,6 @@ export default function OptimizationControls({ options, onChange, disabled, orig
 
           {format === 'png' && (
             <>
-              <Range
-                label="Compression level"
-                max={9}
-                value={options.compression ?? 6}
-                hint="Higher is smaller and slower."
-                onChange={(compression) => set({ compression })}
-              />
-              <Range
-                label="OxiPNG level"
-                max={6}
-                value={options.oxipngLevel ?? 2}
-                hint="Higher is smaller and slower."
-                onChange={(oxipngLevel) => set({ oxipngLevel })}
-              />
               <Check
                 label="Interlaced"
                 hint="Shows a rough version first, then sharpens."

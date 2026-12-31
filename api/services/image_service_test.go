@@ -8,6 +8,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -589,6 +590,53 @@ func TestOptimizeImage_ResizeCheckUsesUprightSize(t *testing.T) {
 			if result.AlreadyOptimized != tt.wantOriginal {
 				t.Errorf("AlreadyOptimized = %v, want %v (%dx%d, %d -> %d bytes)", result.AlreadyOptimized, tt.wantOriginal,
 					result.Width, result.Height, result.OriginalSize, result.OptimizedSize)
+			}
+		})
+	}
+}
+
+// TestOptimizeImage_LosslessPNGOxipngLevel uses a stand-in oxipng that records the level it is given,
+// so it also runs where oxipng isn't installed. High levels time out on large sprite sheets.
+func TestOptimizeImage_LosslessPNGOxipngLevel(t *testing.T) {
+	binDir := t.TempDir()
+	levelFile := filepath.Join(binDir, "level")
+	script := "#!/bin/sh\necho \"$2\" > \"" + levelFile + "\"\ncat\n"
+	// #nosec G306 - The stand-in has to be executable
+	if err := os.WriteFile(filepath.Join(binDir, "oxipng"), []byte(script), 0o755); err != nil {
+		t.Fatalf("Failed to write stand-in oxipng: %v", err)
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	pngData := loadTestFixture(t, "test-200x150.png")
+	jpegData := loadTestFixture(t, "test-100x100.jpg")
+
+	tests := []struct {
+		name    string
+		data    []byte
+		options OptimizeOptions
+		want    string
+	}{
+		{"PNG kept as PNG", pngData, OptimizeOptions{LosslessMode: true}, "2"},
+		{"JPEG converted to PNG", jpegData, OptimizeOptions{LosslessMode: true, Format: bimg.PNG}, "2"},
+		{"requested level is used", pngData, OptimizeOptions{LosslessMode: true, OxipngLevel: 3}, "3"},
+		{"lossless off", pngData, OptimizeOptions{}, "2"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := OptimizeImage(tt.data, tt.options); err != nil {
+				t.Fatalf("OptimizeImage failed: %v", err)
+			}
+			// #nosec G304 - Test path is controlled and safe
+			level, err := os.ReadFile(levelFile)
+			if err != nil {
+				t.Fatalf("oxipng was not run: %v", err)
+			}
+			if got := strings.TrimSpace(string(level)); got != tt.want {
+				t.Errorf("oxipng level = %s, want %s", got, tt.want)
+			}
+			if err := os.Remove(levelFile); err != nil {
+				t.Fatal(err)
 			}
 		})
 	}

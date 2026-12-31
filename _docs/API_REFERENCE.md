@@ -32,6 +32,7 @@ Key query params:
 - `returnImage` (`true` returns binary image, `false` returns JSON metadata)
 - Advanced knobs: JPEG (`progressive`, `subsample`, `smooth`, `optimizeCoding`), PNG (`compression`, `interlace`, `palette`, `oxipngLevel`), WebP (`lossless`), `forceSRGB`
 - `effort` and `webpMethod` (0-6) are still accepted, but neither changes WebP output: bimg doesn't pass them to the encoder
+- `oxipngLevel` (0-6, default 2; 0 also means 2): levels above 2 save very little, and on large sprite sheets they can time out and return a much bigger file. PNG output over 5MB is capped at 2, and over 10MB at 1
 
 Example:
 

@@ -99,7 +99,6 @@ class ApiClient {
     if (options.smooth !== undefined) params.append('smooth', options.smooth.toString());
 
     // Advanced PNG options
-    if (options.compression !== undefined) params.append('compression', options.compression.toString());
     if (options.interlace) params.append('interlace', 'true');
     if (options.palette) params.append('palette', 'true');
 
