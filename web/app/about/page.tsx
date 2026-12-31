@@ -11,8 +11,11 @@ export const metadata: Metadata = {
  * so a half-finished one can't go live. Each string in `bio` is a paragraph.
  */
 const MAKER: { name: string; bio: string[] } = {
-  name: '',
-  bio: [],
+  name: 'Keith Baker',
+  bio: [
+    'I started Squish to help a friend. He had big images to compress, and most of the online tools he tried either timed out or wanted money. So I built him one he could use online, and download to run on his own computer if the server wasn’t powerful enough.',
+    'I’ve been building software for about 25 years. Squish is one of several projects I make and run on my own through my company, Fully Baked Labs.',
+  ],
 };
 
 const REPO_URL = 'https://github.com/keif/image-optimizer';
