@@ -7,11 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-31
+
+### Added
+
+- The web app has an about page and a compression test page that lists the file sizes from three test images.
+- The hosted web app skips analytics, heatmaps and ads for visitors who send Do Not Track or Global Privacy Control.
+
+### Changed
+
+- The web app is redesigned, in light and dark mode. Images are optimized as soon as they are chosen, and the result says so when a file grows or stays the same size. The support popup, share button, side-by-side view and technical details grid are gone.
+- Sprite sheets that fit on one sheet use a smaller canvas when one holds them, instead of always packing on the largest. `maxWidth` and `maxHeight` are now hard limits.
+- `/optimize-spritesheet` applies the same limits as `/pack-sprites`: `maxWidth` and `maxHeight` from 256 to 12288, and `padding` from 0 to 32. Values outside them return a 400 error.
+
 ### Fixed
 
 - AVIF output no longer uses the slowest encoder speed. A 1400 × 924 photo that took 39 seconds takes about 4, for a file about 2% larger.
 - The web app sends each image to the API once. It used to send it twice, once for the sizes and once for the file, so every image was optimized twice and counted twice in the usage metrics and rate limits.
 - Rate limiting and security logs use each visitor's own address behind a reverse proxy. Previously all visitors shared one limit. Set `TRUSTED_PROXIES` to the proxy's address; forwarded headers from any other peer are ignored.
+- `/pack-sprites` ignored `compressionQuality`. It now returns the compressed sheet.
+- "Keep frame order" in the sprite sheet tool had no effect.
+- Sprite sheet data files downloaded from the web app named an image that did not match the downloaded one.
+- Packing in the web app waits for a dropped folder to finish loading, so sprites are no longer left out.
+- The feedback page can load the open issues from GitHub. The site's security policy blocked the request, so the list always looked empty.
+- The privacy policy, README and guides no longer make claims that were wrong or had no source.
+
+### Security
+
+- `POST /api/keys` was open to anyone, so a stranger could create a key and use it on the admin and key-management routes. It now works without a key only while no active key exists. If your API was reachable from the internet, list your keys and revoke any you don't recognize.
+- `docker-compose.prod.yml` no longer sets `TRUSTED_ORIGINS`. Any client can send a matching `Origin` header, which skipped the API key check on every route. Remove the setting from your own configuration if you copied it.
 
 ## [0.2.3] - 2026-12-15
 
@@ -159,7 +183,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MaxRects bin packing algorithm
 - Multiple output format support (JSON, CSS, CSV, XML, Sparrow, Unity, Godot)
 
-[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/keif/image-optimizer/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/keif/image-optimizer/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/keif/image-optimizer/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/keif/image-optimizer/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/keif/image-optimizer/compare/v0.2.0...v0.2.1
