@@ -18,6 +18,8 @@ hand-written; edit them directly.
 | License | Public domain: work of a U.S. federal employee (`PD-USGov-NPS`), license confirmed by the Commons Flickr review |
 | Checked | 2026-12-13 |
 
+A 1400px copy is served as `/images/sample.jpg` for the homepage's "try a sample photo" link.
+
 ## Files
 
 | File | Used in | Origin | License |

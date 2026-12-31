@@ -1,4 +1,5 @@
 import { OptimizationOptions, OptimizationResult, APIKey, APIError, PackingOptions, PackingResult, SpritesheetOptimizationOptions } from './types';
+import { sheetFileName } from './sprites';
 
 class ApiClient {
   private baseUrl: string;
@@ -291,9 +292,8 @@ class ApiClient {
     if (options.autoResize) {
       params.append('autoResize', 'true');
     }
-    if (options.preserveFrameOrder !== undefined) {
-      params.append('preserveFrameOrder', options.preserveFrameOrder.toString());
-    }
+    params.append('packingMode', options.packingMode);
+    params.append('imagePath', sheetFileName(0));
     if (options.compressionQuality) {
       params.append('compressionQuality', options.compressionQuality);
     }
@@ -301,7 +301,7 @@ class ApiClient {
     const url = `${this.baseUrl}/pack-sprites?${params.toString()}`;
     console.log('[ApiClient] packSprites - Calling URL:', url);
 
-    // 7 minute timeout for packing large sprite collections
+    // 5 minute timeout for packing large sprite collections
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5 * 60 * 1000);
 
@@ -324,7 +324,7 @@ class ApiClient {
     } catch (error: any) {
       clearTimeout(timeoutId);
       if (error.name === 'AbortError') {
-        throw new Error('Request timed out after 7 minutes. Try with fewer sprites or smaller images.');
+        throw new Error('Request timed out after 5 minutes. Try with fewer sprites or smaller images.');
       }
       throw error;
     }
@@ -355,12 +355,8 @@ class ApiClient {
     params.append('maxWidth', options.maxWidth.toString());
     params.append('maxHeight', options.maxHeight.toString());
     params.append('outputFormats', options.outputFormats.join(','));
-    // Default to true for imported spritesheets to preserve animation sequences
-    if (options.preserveFrameOrder !== undefined) {
-      params.append('preserveFrameOrder', options.preserveFrameOrder.toString());
-    } else {
-      params.append('preserveFrameOrder', 'true');
-    }
+    params.append('packingMode', options.packingMode);
+    params.append('imagePath', sheetFileName(0));
     if (options.compressionQuality) {
       params.append('compressionQuality', options.compressionQuality);
     }
@@ -368,7 +364,7 @@ class ApiClient {
     const url = `${this.baseUrl}/optimize-spritesheet?${params.toString()}`;
     console.log('[ApiClient] optimizeSpritesheet - Calling URL:', url);
 
-    // 7 minute timeout for spritesheet optimization
+    // 5 minute timeout for spritesheet optimization
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5 * 60 * 1000);
 
@@ -391,7 +387,7 @@ class ApiClient {
     } catch (error: any) {
       clearTimeout(timeoutId);
       if (error.name === 'AbortError') {
-        throw new Error('Request timed out after 7 minutes. Try with a smaller spritesheet.');
+        throw new Error('Request timed out after 5 minutes. Try with a smaller spritesheet.');
       }
       throw error;
     }

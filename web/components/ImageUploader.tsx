@@ -1,26 +1,32 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ErrorCode, useDropzone } from 'react-dropzone';
-import { Upload, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import Blob from './Blob';
+import { MAX_UPLOAD_BYTES } from '@/lib/result';
 
-interface ImageUploaderProps {
-  onImageSelected: (file: File) => void;
-  disabled?: boolean;
-}
+const CHIPS = [
+  { label: 'AVIF', color: 'bg-mint text-ink' },
+  { label: 'WebP', color: 'bg-panel' },
+  { label: 'JPEG', color: 'bg-peach text-ink' },
+  { label: 'PNG', color: 'bg-panel' },
+  { label: 'GIF', color: 'bg-panel' },
+];
 
-const LARGE_FILE_THRESHOLD = 10 * 1024 * 1024; // 10MB
+export default function ImageUploader({ onImageSelected }: { onImageSelected: (file: File) => void }) {
+  const [sampleFailed, setSampleFailed] = useState(false);
+  const sampleRequest = useRef<AbortController | null>(null);
 
-export default function ImageUploader({ onImageSelected, disabled }: ImageUploaderProps) {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // Choosing an image unmounts the drop zone. A sample still loading then must
+  // not replace that choice.
+  useEffect(() => () => sampleRequest.current?.abort(), []);
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      const file = acceptedFiles[0];
-      setSelectedFile(file);
-      onImageSelected(file);
-    }
-  }, [onImageSelected]);
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      if (acceptedFiles.length > 0) onImageSelected(acceptedFiles[0]);
+    },
+    [onImageSelected]
+  );
 
   const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     onDrop,
@@ -32,73 +38,91 @@ export default function ImageUploader({ onImageSelected, disabled }: ImageUpload
       'image/avif': ['.avif'],
     },
     maxFiles: 1,
-    disabled,
+    maxSize: MAX_UPLOAD_BYTES,
+    // The button inside handles the keyboard, so the zone isn't a second tab stop.
+    noKeyboard: true,
   });
 
   // Surplus files from a multi-file drop are ignored on purpose (the first
-  // valid file is used), so only wrong-type rejections are worth reporting.
-  const unsupportedFiles = fileRejections
-    .filter(({ errors }) => errors.some((e) => e.code === ErrorCode.FileInvalidType))
-    .map(({ file }) => file.name);
+  // valid file is used), so only wrong-type and too-big rejections are reported.
+  const rejected = (code: string) =>
+    fileRejections.filter(({ errors }) => errors.some((e) => e.code === code)).map(({ file }) => file.name);
+  const unsupported = rejected(ErrorCode.FileInvalidType);
+  const tooBig = rejected(ErrorCode.FileTooLarge).filter((name) => !unsupported.includes(name));
+
+  const loadSample = async () => {
+    setSampleFailed(false);
+    sampleRequest.current?.abort();
+    const request = (sampleRequest.current = new AbortController());
+    try {
+      const response = await fetch('/images/sample.jpg', { signal: request.signal });
+      if (!response.ok) throw new Error(`Sample photo: HTTP ${response.status}`);
+      const photo = await response.blob();
+      if (request.signal.aborted) return;
+      onImageSelected(new File([photo], 'grand-prismatic.jpg', { type: 'image/jpeg' }));
+    } catch (err) {
+      if (request.signal.aborted) return;
+      console.error('Could not load the sample photo:', err);
+      setSampleFailed(true);
+    }
+  };
 
   return (
-    <div
-      {...getRootProps()}
-      className={`
-        border-2 border-dashed rounded-lg p-12 text-center cursor-pointer
-        transition-all duration-200
-        ${isDragActive
-          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-          : 'border-gray-300 dark:border-gray-600 hover:border-blue-400 dark:hover:border-blue-500'
-        }
-        ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
-      `}
-    >
-      <input {...getInputProps()} />
-      <div className="flex flex-col items-center gap-4">
-        {isDragActive ? (
-          <>
-            <Upload className="w-16 h-16 text-blue-500" />
-            <p className="text-lg font-medium text-blue-600 dark:text-blue-400">
-              Drop your image here
-            </p>
-          </>
-        ) : (
-          <>
-            <ImageIcon className="w-16 h-16 text-gray-400" />
-            <div>
-              <p className="text-lg font-medium text-gray-700 dark:text-gray-300">
-                Drag & drop an image here, or click to select
-              </p>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                Supports: JPEG, PNG, WebP, GIF, AVIF
-              </p>
-            </div>
-          </>
-        )}
+    <div>
+      <div
+        {...getRootProps()}
+        className={`relative cursor-pointer rounded-zone border-[3px] border-dashed border-mint-700 px-5 pt-10 pb-9 text-center shadow-signature transition-transform duration-300 ease-squish motion-reduce:transition-none tab:px-8 tab:pt-14 tab:pb-10 ${
+          isDragActive ? 'bg-panel' : 'bg-raised tab:-rotate-[1.2deg] tab:hover:rotate-0'
+        }`}
+      >
+        <input {...getInputProps()} aria-label="Choose an image" />
+        <Blob className="absolute -bottom-3 -left-2.5 w-[72px] rotate-6 tab:-bottom-3.5 tab:-left-[26px] tab:w-[104px]" />
+        <h2 className="text-2xl font-extrabold">{isDragActive ? 'Let go to squish it' : 'Drop an image here'}</h2>
+        <p className="mt-1 mb-5 text-[15px] text-muted">or choose one from your computer, up to 20 MB</p>
+        {/* The click bubbles to the drop zone, which opens the file picker. */}
+        <button type="button" className="btn btn-ink">
+          Choose an image
+        </button>
+        <ul className="mt-5 flex flex-wrap justify-center gap-2" aria-label="Supported formats">
+          {CHIPS.map(({ label, color }) => (
+            <li key={label} className={`rounded-full px-[11px] py-[5px] text-xs font-bold ${color}`}>
+              {label}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="text-link mt-4 text-sm font-semibold"
+          onClick={(e) => {
+            e.stopPropagation();
+            loadSample();
+          }}
+        >
+          or try a sample photo
+        </button>
       </div>
 
-      {unsupportedFiles.length > 0 && (
-        <div
-          role="alert"
-          onClick={(e) => e.stopPropagation()}
-          className="mt-3 flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md"
-        >
-          <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-red-800 dark:text-red-300">
-            <span className="rr-mask">{unsupportedFiles.join(', ')}</span> {unsupportedFiles.length === 1 ? "isn't a" : "aren't"} supported image
-            {unsupportedFiles.length === 1 ? '' : 's'}. Use JPEG, PNG, WebP, GIF, or AVIF.
-          </p>
-        </div>
-      )}
-
-      {/* Large file warning */}
-      {selectedFile && selectedFile.size > LARGE_FILE_THRESHOLD && (
-        <div className="mt-3 flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-md">
-          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-amber-800 dark:text-amber-300">
-            Larger images may take longer to process
-          </p>
+      {(unsupported.length > 0 || tooBig.length > 0 || sampleFailed) && (
+        <div role="alert" className="note mt-6 space-y-2 bg-bad-bg">
+          {unsupported.length > 0 && (
+            <p>
+              <strong className="block">We can&apos;t squish that kind of file.</strong>
+              <span className="rr-mask break-all">{unsupported.join(', ')}</span> won&apos;t work here. Try a JPEG, PNG, WebP, GIF or
+              AVIF.
+            </p>
+          )}
+          {tooBig.length > 0 && (
+            <p>
+              <strong className="block">That one&apos;s over 20 MB.</strong>
+              <span className="rr-mask break-all">{tooBig.join(', ')}</span> is too big to upload. Try a smaller copy.
+            </p>
+          )}
+          {sampleFailed && (
+            <p>
+              <strong className="block">The sample photo didn&apos;t load.</strong>
+              Try again, or choose an image of your own.
+            </p>
+          )}
         </div>
       )}
     </div>

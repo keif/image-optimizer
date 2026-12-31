@@ -79,7 +79,8 @@ export interface PackingOptions {
   maxHeight: number;
   outputFormats: string[];
   autoResize?: boolean;
-  preserveFrameOrder?: boolean;
+  /** 'smart' moves sprites around a little to fill gaps; 'preserve' keeps their exact order. */
+  packingMode: 'smart' | 'preserve';
   compressionQuality?: 'fast' | 'balanced' | 'best';
 }
 
@@ -113,7 +114,6 @@ export interface PackingResult {
   resizedSprites?: ResizeInfo[];  // Info about auto-resized sprites
   originalCount?: number;         // For optimize-spritesheet: original sprite count
   duplicatesRemoved?: number;     // For optimize-spritesheet: number of duplicates removed
-  nameMapping?: { [key: string]: string }; // For optimize-spritesheet: duplicate name mapping
 }
 
 export interface SpritesheetOptimizationOptions extends PackingOptions {

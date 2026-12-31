@@ -35,7 +35,7 @@ export default function CompressionGuide() {
             method works, and when to use them for optimal image quality and file size.
           </p>
           <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Published on October 22, 2024
+            Published on October 22, 2025
           </div>
         </header>
 
