@@ -13,7 +13,13 @@ const CHIPS = [
   { label: 'GIF', color: 'bg-panel' },
 ];
 
-export default function ImageUploader({ onImageSelected }: { onImageSelected: (file: File) => void }) {
+interface ImageUploaderProps {
+  onImageSelected: (file: File) => void;
+  /** An image chosen beside a guide didn't survive the trip here. */
+  handoffLost?: boolean;
+}
+
+export default function ImageUploader({ onImageSelected, handoffLost = false }: ImageUploaderProps) {
   const [sampleFailed, setSampleFailed] = useState(false);
   const sampleRequest = useRef<AbortController | null>(null);
 
@@ -96,7 +102,7 @@ export default function ImageUploader({ onImageSelected }: { onImageSelected: (f
         </button>
       </div>
 
-      {(unsupported.length > 0 || tooBig.length > 0 || sampleFailed) && (
+      {(unsupported.length > 0 || tooBig.length > 0 || sampleFailed || handoffLost) && (
         <div role="alert" className="note mt-6 space-y-2 bg-bad-bg">
           {unsupported.length > 0 && (
             <p>
@@ -109,6 +115,12 @@ export default function ImageUploader({ onImageSelected }: { onImageSelected: (f
             <p>
               <strong className="block">That one&apos;s over 20 MB.</strong>
               <span className="rr-mask break-all">{tooBig.join(', ')}</span> is too big to upload. Try a smaller copy.
+            </p>
+          )}
+          {handoffLost && (
+            <p>
+              <strong className="block">Your image didn&apos;t make it here.</strong>
+              The page had to reload on the way. Choose the image again.
             </p>
           )}
           {sampleFailed && (
