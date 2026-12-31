@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The "Compression effort" and "Encoding method" sliders for WebP in the web app. Neither changed the file. The API still accepts `effort` and `webpMethod`.
+
 ### Fixed
 
 - AVIF output no longer uses the slowest encoder speed. A 1400 × 924 photo that took 39 seconds takes about 4, for a file about 2% larger.

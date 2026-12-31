@@ -207,7 +207,7 @@ RATE_LIMIT_WINDOW=1m
 - Adjustable quality controls (1–100) with advanced format-specific options:
   - **JPEG**: Progressive encoding, Huffman optimization, subsampling, smoothing
   - **PNG**: Compression levels (0–9), interlacing, palette mode, OxiPNG post-processing
-  - **WebP**: Lossless mode, `effort` (0–6), `webpMethod` (0–6)
+  - **WebP**: Lossless mode
   - **AVIF**: High-efficiency encoding (20–30% smaller than WebP)
 - Smart resizing with aspect-ratio preservation
 - Metadata stripping + sRGB conversions for compatibility

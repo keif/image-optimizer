@@ -105,8 +105,6 @@ class ApiClient {
 
     // Advanced WebP options
     if (options.lossless) params.append('lossless', 'true');
-    if (options.effort !== undefined) params.append('effort', options.effort.toString());
-    if (options.webpMethod !== undefined) params.append('webpMethod', options.webpMethod.toString());
 
     params.append('returnImage', 'true');
 

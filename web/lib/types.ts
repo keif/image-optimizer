@@ -31,8 +31,6 @@ export interface OptimizationOptions {
 
   // Advanced WebP options
   lossless?: boolean;
-  effort?: number;
-  webpMethod?: number;
 
   // Advanced PNG optimization with OxiPNG
   oxipngLevel?: number;
