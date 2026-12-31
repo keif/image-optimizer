@@ -421,6 +421,60 @@ func TestOptimizeImage_AVIFOptimization(t *testing.T) {
 	}
 }
 
+// AVIF output must match a direct encode at avifSpeed. bimg's own default is the slowest speed.
+func TestOptimizeImage_AVIFSpeed(t *testing.T) {
+	if !checkAVIFEncodingSupport(t) {
+		t.Skip("AVIF encoding not supported by libvips (encoding support requires libheif with AVIF encoder)")
+	}
+
+	encode := func(input []byte, quality, speed int) []byte {
+		t.Helper()
+		out, err := bimg.NewImage(input).Process(bimg.Options{
+			Quality:       quality,
+			Compression:   6,
+			StripMetadata: true,
+			NoProfile:     true,
+			Type:          bimg.AVIF,
+			Speed:         speed,
+		})
+		if err != nil {
+			t.Fatalf("AVIF encode at speed %d failed: %v", speed, err)
+		}
+		return out
+	}
+
+	tests := []struct {
+		name    string
+		fixture string
+		options OptimizeOptions
+	}{
+		{"converted to AVIF", "test-100x100.jpg", OptimizeOptions{Quality: 50, Format: bimg.AVIF}},
+		{"WebP effort is ignored", "test-100x100.jpg", OptimizeOptions{Quality: 50, Format: bimg.AVIF, Effort: 1}},
+		{"AVIF kept as AVIF", "test-200x150.avif", OptimizeOptions{Quality: 20}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			input := loadTestFixture(t, tt.fixture)
+			want := encode(input, tt.options.Quality, avifSpeed)
+			if bytes.Equal(want, encode(input, tt.options.Quality, 0)) {
+				t.Fatal("fixture encodes the same at both speeds, so it can't show which was used")
+			}
+
+			result, err := OptimizeImage(input, tt.options)
+			if err != nil {
+				t.Fatalf("OptimizeImage failed: %v", err)
+			}
+			if result.AlreadyOptimized {
+				t.Fatal("got the original back, so the encode wasn't checked")
+			}
+			if !bytes.Equal(result.OptimizedImage, want) {
+				t.Errorf("output doesn't match an encode at speed %d", avifSpeed)
+			}
+		})
+	}
+}
+
 // makeCheckerboard returns a two-color 384x192 image. As a PNG it compresses so
 // well that resizing, which blends the edges, always produces a larger file.
 func makeCheckerboard() image.Image {

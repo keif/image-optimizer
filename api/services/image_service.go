@@ -73,6 +73,11 @@ type OptimizeOptions struct {
 	OxipngLevel int // OxiPNG optimization level (0-6, default 2, higher=better compression but slower)
 }
 
+// avifSpeed is the AVIF encoder speed, from 0 (slowest) to 8 (fastest). bimg leaves it at 0, which
+// takes 39 seconds on a 1.3 megapixel photo. At 5 it takes about 4, for a file about 2% larger.
+// Don't go to 6 without measuring: it made a soft illustration 50% larger.
+const avifSpeed = 5
+
 // OptimizeImage processes and optimizes image data using libvips
 func OptimizeImage(buffer []byte, options OptimizeOptions) (*OptimizeResult, error) {
 	startTime := time.Now()
@@ -133,6 +138,11 @@ func OptimizeImage(buffer []byte, options OptimizeOptions) (*OptimizeResult, err
 		if !options.LosslessMode && options.Compression > 3 {
 			options.Compression = 3 // Much faster, only ~2-5% larger
 		}
+	}
+
+	resultFormat := options.Format
+	if resultFormat == 0 {
+		resultFormat = getImageTypeFromString(originalMetadata.Type)
 	}
 
 	// Prepare bimg options
@@ -230,6 +240,11 @@ func OptimizeImage(buffer []byte, options OptimizeOptions) (*OptimizeResult, err
 		bimgOptions.Speed = options.Effort // WebP effort (bimg calls it "speed")
 	}
 
+	// Set after Effort, which is a WebP option. Here it would run backwards: a low value is the slowest.
+	if resultFormat == bimg.AVIF {
+		bimgOptions.Speed = avifSpeed
+	}
+
 	// Force sRGB conversion if requested
 	// Note: libvips will convert to sRGB by default for most operations
 	// The ForceSRGB flag ensures color space compatibility
@@ -254,12 +269,6 @@ func OptimizeImage(buffer []byte, options OptimizeOptions) (*OptimizeResult, err
 	optimizedBuffer, err := bimg.NewImage(buffer).Process(bimgOptions)
 	if err != nil {
 		return nil, fmt.Errorf("failed to process image: %w", err)
-	}
-
-	// Apply format-specific post-processing optimizations
-	resultFormat := options.Format
-	if resultFormat == 0 {
-		resultFormat = getImageTypeFromString(originalMetadata.Type)
 	}
 
 	// Apply OxiPNG post-processing for PNG format
