@@ -35,6 +35,9 @@ A 1400px copy is served as `/images/sample.jpg` for the homepage's "try a sample
 | `request-waterfall.svg` | sprite-sheets-vs-individual-images | Hand-written SVG (illustrative timings) | Own work |
 | `lcp-filmstrip.svg` | web-performance-guide | Hand-written SVG (illustrative) | Own work |
 | `layout-shift.svg` | web-performance-guide | Hand-written SVG | Own work |
+| `test-photo.webp` | compression-tests | 640px preview of `/images/sample.jpg` | Public domain (derivative of PD photo) |
+| `test-screenshot.webp` | compression-tests | 640px preview of a sosquishy.io home page screenshot, 2026-12-30 | Own work |
+| `test-illustration.webp` | compression-tests | 640px preview of the project's old social banner | Own work |
 | `srcset-sizes.svg` | best-practices | Hand-written SVG; byte sizes printed by `build.py` | Own work |
 
 "Own work" files are released under the repository's MIT license (see `/LICENSE`).

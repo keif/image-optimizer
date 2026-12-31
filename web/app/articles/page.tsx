@@ -9,6 +9,14 @@ export const metadata: Metadata = {
 
 const articles = [
   {
+    slug: "compression-tests",
+    title: "We Squished Three Images in Four Formats",
+    excerpt: "A photo, a screenshot and an illustration saved as JPEG, PNG, WebP and AVIF, with every file size we got and how to repeat the test.",
+    date: "2026-12-30",
+    readTime: "4 min read",
+    category: "Tests"
+  },
+  {
     slug: "what-are-sprite-sheets",
     title: "What Are Sprite Sheets? Complete Guide for Web & Game Developers",
     excerpt: "Discover how sprite sheets revolutionize both web performance and game development, from reducing HTTP requests to enabling smooth character animations.",

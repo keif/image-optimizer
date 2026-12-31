@@ -41,6 +41,7 @@ export default function RootLayout({
               Help keep Squish free
             </a>
             <Link href="/privacy">Privacy, analytics and ads</Link>
+            <Link href="/about">About</Link>
             <Link href="/learn">Learn more</Link>
             <Link href="/feedback">Feedback</Link>
             <a
