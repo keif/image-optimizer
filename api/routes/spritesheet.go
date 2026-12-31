@@ -135,19 +135,9 @@ func PackSprites(c *fiber.Ctx) error {
 	}
 
 	// Validate options
-	if options.MaxWidth < 256 || options.MaxWidth > 12288 {
+	if msg := validatePackingLimits(options); msg != "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "maxWidth must be between 256 and 12288 pixels",
-		})
-	}
-	if options.MaxHeight < 256 || options.MaxHeight > 12288 {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "maxHeight must be between 256 and 12288 pixels",
-		})
-	}
-	if options.Padding < 0 || options.Padding > 32 {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "padding must be between 0 and 32 pixels",
+			"error": msg,
 		})
 	}
 	if len(options.OutputFormats) == 0 {
@@ -333,6 +323,20 @@ func PackSprites(c *fiber.Ctx) error {
 }
 
 // Helper functions
+
+// validatePackingLimits checks the sheet size and padding limits shared by the packing endpoints.
+// It returns an error message for the client, or "" when the options are valid.
+func validatePackingLimits(options services.PackingOptions) string {
+	switch {
+	case options.MaxWidth < 256 || options.MaxWidth > 12288:
+		return "maxWidth must be between 256 and 12288 pixels"
+	case options.MaxHeight < 256 || options.MaxHeight > 12288:
+		return "maxHeight must be between 256 and 12288 pixels"
+	case options.Padding < 0 || options.Padding > 32:
+		return "padding must be between 0 and 32 pixels"
+	}
+	return ""
+}
 
 func parseInt(s string) int {
 	val, err := strconv.Atoi(s)
@@ -618,6 +622,12 @@ func OptimizeSpritesheet(c *fiber.Ctx) error {
 		ImagePath:          c.Query("imagePath", "spritesheet.png"),
 		OriginalSize:       len(sheetData),                  // For compression warnings
 		PackingMode:        c.Query("packingMode", "smart"), // "optimal", "smart", "preserve"
+	}
+
+	if msg := validatePackingLimits(options); msg != "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": msg,
+		})
 	}
 
 	// Pack the sprites using existing packing logic
