@@ -3,15 +3,8 @@ export interface OptimizationResult {
   originalSize: number;
   optimizedSize: number;
   format: string;
-  width: number;
-  height: number;
-  savings: string;
-  processingTime: string;
-  alreadyOptimized?: boolean;
-  message?: string;
-  colorSpace: string;
-  originalColorSpace: string;
-  wideGamut: boolean;
+  /** The API sent the original back, because its own version was no smaller. */
+  alreadyOptimized: boolean;
 }
 
 export interface OptimizationOptions {
@@ -19,7 +12,6 @@ export interface OptimizationOptions {
   width?: number;
   height?: number;
   format?: 'jpeg' | 'png' | 'webp' | 'gif' | 'avif';
-  returnImage?: boolean;
   forceSRGB?: boolean;
 
   // Lossless mode - perfect quality preservation

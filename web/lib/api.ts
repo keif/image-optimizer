@@ -1,4 +1,4 @@
-import { OptimizationOptions, OptimizationResult, APIKey, APIError, PackingOptions, PackingResult, SpritesheetOptimizationOptions } from './types';
+import { OptimizationOptions, APIKey, APIError, PackingOptions, PackingResult, SpritesheetOptimizationOptions } from './types';
 import { sheetFileName } from './sprites';
 
 class ApiClient {
@@ -71,78 +71,8 @@ class ApiClient {
     return headers;
   }
 
+  /** Squishes one image and returns the new file. */
   async optimizeImage(
-    file: File,
-    options: OptimizationOptions = {}
-  ): Promise<OptimizationResult> {
-    await this.ensureConfigLoaded();
-
-    const formData = new FormData();
-    formData.append('image', file);
-
-    const params = new URLSearchParams();
-    if (options.quality) params.append('quality', options.quality.toString());
-    if (options.width) params.append('width', options.width.toString());
-    if (options.height) params.append('height', options.height.toString());
-    if (options.format) params.append('format', options.format);
-    if (options.returnImage !== undefined) {
-      params.append('returnImage', options.returnImage.toString());
-    }
-    if (options.forceSRGB) params.append('forceSRGB', 'true');
-
-    // Lossless mode and interpolation
-    if (options.losslessMode) params.append('losslessMode', 'true');
-    if (options.interpolator) params.append('interpolator', options.interpolator);
-
-    // Advanced JPEG options
-    if (options.progressive) params.append('progressive', 'true');
-    if (options.optimizeCoding) params.append('optimizeCoding', 'true');
-    if (options.subsample !== undefined) params.append('subsample', options.subsample.toString());
-    if (options.smooth !== undefined) params.append('smooth', options.smooth.toString());
-
-    // Advanced PNG options
-    if (options.compression !== undefined) params.append('compression', options.compression.toString());
-    if (options.interlace) params.append('interlace', 'true');
-    if (options.palette) params.append('palette', 'true');
-
-    // Advanced WebP options
-    if (options.lossless) params.append('lossless', 'true');
-    if (options.effort !== undefined) params.append('effort', options.effort.toString());
-    if (options.webpMethod !== undefined) params.append('webpMethod', options.webpMethod.toString());
-
-    const url = `${this.baseUrl}/optimize${params.toString() ? '?' + params.toString() : ''}`;
-    console.log('[ApiClient] optimizeImage - Calling URL:', url);
-
-    // 7 minute timeout for long-running optimizations (large spritesheets can take 1+ min)
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 7 * 60 * 1000);
-
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: this.getHeaders(),
-        body: formData,
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (!response.ok) {
-        const error: APIError = await response.json();
-        throw new Error(error.error || 'Failed to optimize image');
-      }
-
-      return response.json();
-    } catch (error: any) {
-      clearTimeout(timeoutId);
-      if (error.name === 'AbortError') {
-        throw new Error('Request timed out after 7 minutes. Try reducing image size or quality settings.');
-      }
-      throw error;
-    }
-  }
-
-  async optimizeImageAndDownload(
     file: File,
     options: OptimizationOptions = {}
   ): Promise<Blob> {
@@ -197,13 +127,8 @@ class ApiClient {
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        const text = await response.text();
-        try {
-          const error: APIError = JSON.parse(text);
-          throw new Error(error.error || 'Failed to optimize image');
-        } catch {
-          throw new Error('Failed to optimize image');
-        }
+        const error: APIError = await response.json();
+        throw new Error(error.error || 'Failed to optimize image');
       }
 
       return response.blob();

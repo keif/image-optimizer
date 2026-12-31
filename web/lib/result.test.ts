@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { describeError, enlargeIgnored, formatBytes, formatName, sizeChange, suggestFix } from './result.ts';
+import {
+  describeError,
+  describeResult,
+  enlargeIgnored,
+  formatBytes,
+  formatName,
+  mimeFormat,
+  sizeChange,
+  suggestFix,
+} from './result.ts';
 
 test('formatBytes, including zero, NaN and unit boundaries', () => {
   assert.deepEqual(
@@ -69,4 +78,34 @@ test('describeError hides browser internals and keeps API messages', () => {
   assert.equal(describeError(new Error('Rate limit exceeded')), 'Rate limit exceeded.');
   assert.equal(describeError(new Error('Too big.')), 'Too big.');
   assert.equal(describeError(undefined), 'Something went wrong on our side.');
+});
+
+test('mimeFormat', () => {
+  assert.deepEqual(['image/JPEG', 'image/jpg', 'image/avif', 'image/tiff', ''].map(mimeFormat), [
+    'jpeg',
+    'jpeg',
+    'avif',
+    undefined,
+    undefined,
+  ]);
+});
+
+test('describeResult reads the sizes and format from the two files', () => {
+  const photo = { size: 1000, type: 'image/jpeg' };
+  assert.deepEqual(describeResult(photo, { size: 400 }, { quality: 80 }), {
+    originalSize: 1000,
+    optimizedSize: 400,
+    format: 'jpeg',
+    alreadyOptimized: false,
+  });
+  assert.equal(describeResult(photo, { size: 400 }, { format: 'webp' }).format, 'webp');
+  assert.equal(describeResult(photo, { size: 4700 }, { format: 'png' }).alreadyOptimized, false);
+});
+
+test('describeResult says when the original came back', () => {
+  const photo = { size: 1000, type: 'image/jpeg' };
+  assert.equal(describeResult(photo, { size: 1000 }, {}).alreadyOptimized, true);
+  assert.equal(describeResult(photo, { size: 1000 }, { format: 'jpeg' }).alreadyOptimized, true);
+  // A new format is a new file, even when the size happens to match.
+  assert.equal(describeResult(photo, { size: 1000 }, { format: 'webp' }).alreadyOptimized, false);
 });
