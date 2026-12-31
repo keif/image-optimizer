@@ -4,7 +4,7 @@ const FORMATS = [
   { name: 'JPEG', use: 'Photos that have to open everywhere. No transparency.' },
   { name: 'PNG', use: 'Logos, screenshots and anything with sharp edges. Photos come out large.' },
   { name: 'WebP', use: 'A good default for the web. Usually smaller than JPEG, and it keeps transparency.' },
-  { name: 'AVIF', use: 'Often the smallest for photos. Very old browsers need a fallback.' },
+  { name: 'AVIF', use: 'Can be the smallest, but it is slow to make. Very old browsers need a fallback.' },
   { name: 'GIF', use: 'Only when something needs a GIF. It stops at 256 colors.' },
 ];
 
@@ -52,7 +52,11 @@ export default function HomeGuide() {
           <Link href="/articles/image-formats-explained" className="text-link">
             format guide
           </Link>{' '}
-          shows one photo saved four ways. Making a game or an icon set?{' '}
+          shows one photo saved four ways, and{' '}
+          <Link href="/articles/compression-tests" className="text-link">
+            our test
+          </Link>{' '}
+          lists every size for a photo, a screenshot and an illustration. Making a game or an icon set?{' '}
           <Link href="/spritesheet" className="text-link">
             Pack your sprites
           </Link>{' '}
