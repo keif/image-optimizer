@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ErrorCode, useDropzone } from 'react-dropzone';
 import Blob from './Blob';
-import { MAX_UPLOAD_BYTES } from '@/lib/result';
+import { IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/result';
 
 const CHIPS = [
   { label: 'AVIF', color: 'bg-mint text-ink' },
@@ -30,13 +30,7 @@ export default function ImageUploader({ onImageSelected }: { onImageSelected: (f
 
   const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     onDrop,
-    accept: {
-      'image/jpeg': ['.jpg', '.jpeg'],
-      'image/png': ['.png'],
-      'image/webp': ['.webp'],
-      'image/gif': ['.gif'],
-      'image/avif': ['.avif'],
-    },
+    accept: IMAGE_TYPES,
     maxFiles: 1,
     maxSize: MAX_UPLOAD_BYTES,
     // The button inside handles the keyboard, so the zone isn't a second tab stop.

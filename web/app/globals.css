@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@config '../tailwind.config.ts';
-
 /* Design tokens. DESIGN.md is the source of truth. */
 @theme {
   /* The same in light and dark mode */
@@ -197,6 +195,114 @@
     font-size: 15px;
   }
 
+  /* Reading pages: guides, learn, about and privacy. :where() lets any utility class win. */
+  .article {
+    max-width: 680px;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  .article :where(h1) {
+    font-size: clamp(2.1rem, 4vw, 3.1rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .article :where(h2, h3, h4) {
+    scroll-margin-top: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .article :where(h2) {
+    margin: 56px 0 16px;
+    font-size: 26px;
+  }
+  .article :where(h3) {
+    margin: 32px 0 8px;
+    font-size: 21px;
+  }
+  .article :where(h4) {
+    margin: 24px 0 8px;
+    font-size: 18px;
+  }
+  .article :where(p, ul, ol, pre, blockquote) {
+    margin-block: 20px;
+  }
+  .article :where(ul, ol) {
+    padding-left: 24px;
+    list-style: disc;
+  }
+  .article :where(ol) {
+    list-style: decimal;
+  }
+  .article :where(li + li, li > ul, li > ol) {
+    margin-top: 8px;
+  }
+  .article :where(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--color-mint-700);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .article :where(blockquote) {
+    padding-left: 18px;
+    border-left: 3px solid var(--color-mint-700);
+  }
+  .article :where(code) {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--color-panel);
+    font-size: 0.88em;
+  }
+  .article :where(pre) {
+    padding: 16px 18px;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: var(--color-panel);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .article :where(pre code) {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+  .article .note {
+    line-height: 1.6;
+  }
+  .article .note > :first-child {
+    margin-top: 0;
+  }
+  .article .note > :last-child {
+    margin-bottom: 0;
+  }
+
+  .table-scroll {
+    margin-block: 32px;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-raised);
+  }
+  .table-scroll :where(table) {
+    width: 100%;
+    min-width: 560px;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .table-scroll :where(th, td) {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  .table-scroll :where(tbody tr) {
+    border-top: 1px solid var(--color-line);
+  }
+  .table-scroll :where(th, td:first-child) {
+    font-weight: 700;
+  }
+
   .checkerboard {
     background: repeating-conic-gradient(var(--color-panel) 0 25%, var(--color-page) 0 50%) 0 0 / 20px 20px;
   }
@@ -299,27 +405,27 @@
   }
 }
 
-@utility text-balance {
-  text-wrap: balance;
-}
-
-@utility animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-@layer utilities {
-  @keyframes float {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-20px);
-    }
-  }
-}
-
 /* Google marks a slot it couldn't fill with data-ad-status="unfilled". Hide it
    so empty slots don't leave a blank gap. !important beats the inline display. */
 ins.adsbygoogle[data-ad-status='unfilled'] {
   display: none !important;
+}
+
+/* A filled slot inside a guide. Outline and label sit outside the box, so the ad keeps its size. */
+.article ins.adsbygoogle[data-ad-status='filled'] {
+  position: relative;
+  outline: 1px dashed var(--color-line-strong);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+.article ins.adsbygoogle[data-ad-status='filled']::before {
+  content: 'Advertisement';
+  position: absolute;
+  bottom: calc(100% + 8px);
+  /* Centred, because Google stretches ads to the screen edges on phones */
+  inset-inline: 0;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.4;
 }

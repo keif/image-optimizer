@@ -20,17 +20,17 @@ interface ArticleFigureProps {
  */
 export function ArticleFigure({ src, alt, width, height, caption, pixelated = false }: ArticleFigureProps) {
   return (
-    <figure className="not-prose my-8">
+    <figure className="my-8">
       <Image
         src={src}
         alt={alt}
         width={width}
         height={height}
         unoptimized
-        className="w-full h-auto rounded-xl border border-gray-200 dark:border-gray-700"
+        className="h-auto w-full rounded-panel border"
         style={pixelated ? { imageRendering: 'pixelated' } : undefined}
       />
-      <figcaption className="mt-3 text-sm text-gray-600 dark:text-gray-400">{caption}</figcaption>
+      <figcaption className="mt-3 text-sm leading-normal text-muted">{caption}</figcaption>
     </figure>
   );
 }

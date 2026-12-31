@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Community Feedback - Image Optimizer',
-  description: 'Request features, report bugs, and help shape the future of Image Optimizer. View open issues and vote on what matters most.',
+  title: 'Feedback - Squish',
+  description: 'Request a feature, report a bug, and see what other people have asked for.',
 };
 
 export default function FeedbackLayout({

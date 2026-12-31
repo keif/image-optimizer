@@ -192,6 +192,8 @@ The packed sheet is the page: a large checkerboard canvas with the sheet outline
 
 A 680px reading column with a 260px sticky sidebar: a small dashed drop target ("Got one to squish?") and the on-page contents. Links are underlined in mint-700 (2px, 3px offset). Ad slots reserve their height while an ad loads and collapse, border and label included, when none does. A filled slot has a dashed border and an "Advertisement" label. Slots never sit beside a control.
 
+Build guides with `ArticleLayout`, which adds the header, sidebar, contents, tool link and further reading. Plain elements inside it (and inside any `.article` block, such as the privacy page) are styled in `globals.css`, so guides need almost no classes. When the columns stack, the drop target moves below the article and the contents hide.
+
 ### Donations
 
 One line after a successful download ("Saved you 1.4 MB. Want to buy the blob a snack? Chip in") and a "Help keep Squish free" link in the footer. No banners, no popups, no gradient Support button.

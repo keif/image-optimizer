@@ -36,10 +36,11 @@ const nextConfig = {
               "img-src 'self' data: blob: https:",
               // Allow fonts from self and data URLs
               "font-src 'self' data:",
-              // Allow connections to API, analytics (Umami), and AdSense telemetry.
+              // Allow connections to API, analytics (Umami), GitHub's public API (the
+              // issue list on /feedback), and AdSense telemetry.
               // adtrafficquality.google is AdSense's SODAR anti-fraud reporting
               // endpoint — required for ad serving.
-              `connect-src 'self'${umamiSrc} https://api.sosquishy.io http://localhost:8080 https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://adservice.google.com https://*.googleadservices.com https://*.adtrafficquality.google`,
+              `connect-src 'self'${umamiSrc} https://api.sosquishy.io https://api.github.com http://localhost:8080 https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://adservice.google.com https://*.googleadservices.com https://*.adtrafficquality.google`,
               // Allow frames from self and AdSense ad iframes (creatives render in
               // iframes from doubleclick + googlesyndication; SODAR uses a hidden
               // iframe for fraud detection and nests a www.google.com iframe inside
