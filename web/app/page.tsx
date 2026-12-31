@@ -7,6 +7,7 @@ import ImageUploader from '@/components/ImageUploader';
 import ImageStage from '@/components/ImageStage';
 import OptimizationControls from '@/components/OptimizationControls';
 import ResultsDisplay from '@/components/ResultsDisplay';
+import HomeGuide from '@/components/HomeGuide';
 import { AdSlot } from '@/components/AdSlot';
 import { apiClient } from '@/lib/api';
 import { ADSENSE_SLOTS } from '@/lib/adsense';
@@ -263,6 +264,8 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      <HomeGuide />
 
       <AdSlot slot={ADSENSE_SLOTS.homepageBottom} className="mx-auto mt-16 max-w-3xl" />
     </div>

@@ -12,15 +12,15 @@ const articles = [
     slug: "what-are-sprite-sheets",
     title: "What Are Sprite Sheets? Complete Guide for Web & Game Developers",
     excerpt: "Discover how sprite sheets revolutionize both web performance and game development, from reducing HTTP requests to enabling smooth character animations.",
-    date: "2024-10-22",
+    date: "2025-10-22",
     readTime: "9 min read",
     category: "Sprite Sheets"
   },
   {
     slug: "sprite-sheets-vs-individual-images",
     title: "Sprite Sheets vs Individual Images: Performance Analysis",
-    excerpt: "Data-driven comparison of sprite sheets versus individual images for web apps and games. Includes HTTP/2 benchmarks and memory analysis.",
-    date: "2024-10-22",
+    excerpt: "When one packed sheet still beats separate files, and when it does not: requests, file size, memory and workflow for web apps and games.",
+    date: "2025-10-22",
     readTime: "11 min read",
     category: "Performance"
   },
@@ -28,7 +28,7 @@ const articles = [
     slug: "sprite-sheet-optimization",
     title: "Sprite Sheet Optimization Best Practices",
     excerpt: "Master sprite sheet optimization with packing algorithms, format selection, compression techniques, and workflow automation.",
-    date: "2024-10-22",
+    date: "2025-10-22",
     readTime: "10 min read",
     category: "Optimization"
   },
@@ -36,7 +36,7 @@ const articles = [
     slug: "image-formats-explained",
     title: "Image Formats Explained: JPEG, PNG, WebP, AVIF",
     excerpt: "A comprehensive guide to understanding different image formats, their strengths, weaknesses, and when to use each one for optimal results.",
-    date: "2024-10-22",
+    date: "2025-10-22",
     readTime: "8 min read",
     category: "Formats"
   },
@@ -44,7 +44,7 @@ const articles = [
     slug: "web-performance-guide",
     title: "How Image Optimization Improves Website Performance",
     excerpt: "Discover how properly optimized images can dramatically improve your website's loading speed, user experience, and search engine rankings.",
-    date: "2024-10-22",
+    date: "2025-10-22",
     readTime: "10 min read",
     category: "Performance"
   },
@@ -52,7 +52,7 @@ const articles = [
     slug: "compression-guide",
     title: "Understanding Lossy vs Lossless Compression",
     excerpt: "Learn the difference between lossy and lossless compression, how they work, and which compression method is right for your images.",
-    date: "2024-10-22",
+    date: "2025-10-22",
     readTime: "7 min read",
     category: "Compression"
   },
@@ -60,7 +60,7 @@ const articles = [
     slug: "best-practices",
     title: "Image Optimization Best Practices: Complete Checklist",
     excerpt: "A practical checklist covering everything from format selection to responsive images, CDNs, and lazy loading for maximum performance.",
-    date: "2024-10-22",
+    date: "2025-10-22",
     readTime: "12 min read",
     category: "Best Practices"
   }
@@ -106,6 +106,7 @@ export default function BlogPage() {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-500 dark:text-gray-400">
                   {new Date(post.date).toLocaleDateString('en-US', {
+                    timeZone: 'UTC',
                     month: 'long',
                     day: 'numeric',
                     year: 'numeric'

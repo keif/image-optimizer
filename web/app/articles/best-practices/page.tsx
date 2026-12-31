@@ -35,7 +35,7 @@ export default function BestPracticesGuide() {
             responsive images, CDNs, and lazy loading for maximum web performance.
           </p>
           <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
-            Published on October 22, 2024
+            Published on October 22, 2025
           </div>
         </header>
 
@@ -597,7 +597,7 @@ export default function BestPracticesGuide() {
           Image optimization isn't something you do once and forget. It's a workflow that starts when you create an image and continues through delivery, monitoring, and updates. But set it up right—automate where you can, monitor what matters—and it runs itself.
         </p>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
-          Start with the fundamentals: compression, lazy loading, and correct dimensions. Then layer on modern formats, responsive images, and automation. Small improvements across dozens of images add up fast. I've seen sites go from 8-second load times to under 2 seconds just by systematically working through this checklist.
+          Start with the fundamentals: compression, lazy loading, and correct dimensions. Then layer on modern formats, responsive images, and automation. Small improvements across dozens of images add up fast.
         </p>
         <p className="leading-relaxed text-gray-700 dark:text-gray-300 mb-6">
           Better Core Web Vitals, improved SEO, faster load times, higher conversions—the payoff is real. Put in the work once, reap the benefits forever.
