@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The web app sends each image to the API once. It used to send it twice, once for the sizes and once for the file, so every image was optimized twice and counted twice in the usage metrics and rate limits.
 - Rate limiting and security logs use each visitor's own address behind a reverse proxy. Previously all visitors shared one limit. Set `TRUSTED_PROXIES` to the proxy's address; forwarded headers from any other peer are ignored.
 
 ## [0.2.3] - 2026-12-15

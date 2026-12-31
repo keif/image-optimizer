@@ -1,4 +1,4 @@
-import type { OptimizationOptions } from './types';
+import type { OptimizationOptions, OptimizationResult } from './types';
 
 /** API request limit (20 MB), less a little room for the multipart form around the file. */
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024 - 4096;
@@ -8,6 +8,37 @@ const LABELS: Record<string, string> = { jpeg: 'JPEG', jpg: 'JPEG', png: 'PNG', 
 /** "webp" -> "WebP". Unknown formats are upper-cased. */
 export function formatName(format: string): string {
   return LABELS[format.toLowerCase()] ?? format.toUpperCase();
+}
+
+const MIME_FORMATS: Record<string, NonNullable<OptimizationOptions['format']>> = {
+  'image/jpeg': 'jpeg',
+  'image/jpg': 'jpeg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+};
+
+/** "image/png" -> "png", or undefined for a type we don't take. */
+export function mimeFormat(type: string): OptimizationOptions['format'] {
+  return MIME_FORMATS[type.toLowerCase()];
+}
+
+/** Compares the file that went up with the one that came back. */
+export function describeResult(
+  original: { size: number; type: string },
+  squished: { size: number },
+  options: OptimizationOptions
+): OptimizationResult {
+  const originalFormat = mimeFormat(original.type);
+  const format = options.format ?? originalFormat ?? '';
+  return {
+    originalSize: original.size,
+    optimizedSize: squished.size,
+    format,
+    // The API returns the original file when its own is bigger and no other format was asked for.
+    alreadyOptimized: squished.size === original.size && format === (originalFormat ?? ''),
+  };
 }
 
 /** 1536 -> "1.5 KB". */

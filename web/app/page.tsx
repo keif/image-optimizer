@@ -12,18 +12,19 @@ import { AdSlot } from '@/components/AdSlot';
 import { apiClient } from '@/lib/api';
 import { ADSENSE_SLOTS } from '@/lib/adsense';
 import { trackEvent, countBucket, savingsBucket, formatLabel } from '@/lib/analytics';
-import { describeError, enlargeIgnored, formatBytes, sizeChange, suggestFix, type Dimensions } from '@/lib/result';
+import {
+  describeError,
+  describeResult,
+  enlargeIgnored,
+  formatBytes,
+  mimeFormat,
+  sizeChange,
+  suggestFix,
+  type Dimensions,
+} from '@/lib/result';
 import type { OptimizationOptions, OptimizationResult } from '@/lib/types';
 
 const DEFAULT_OPTIONS: OptimizationOptions = { quality: 80 };
-
-const MIME_FORMATS: Record<string, OptimizationOptions['format']> = {
-  'image/jpeg': 'jpeg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-  'image/avif': 'avif',
-};
 
 interface Squished {
   result: OptimizationResult;
@@ -48,13 +49,13 @@ export default function Home() {
     setError('');
 
     try {
-      const result = await apiClient.optimizeImage(file, withOptions);
-      const blob = await apiClient.optimizeImageAndDownload(file, withOptions);
+      const blob = await apiClient.optimizeImage(file, withOptions);
+      const result = describeResult(file, blob, withOptions);
       if (squished) URL.revokeObjectURL(squished.url);
       setSquished({ result, url: URL.createObjectURL(blob), options: withOptions });
 
       trackEvent('image_optimized', {
-        output_format: formatLabel(withOptions.format || result.format),
+        output_format: formatLabel(result.format),
         batch: countBucket(1),
         savings: savingsBucket(result.originalSize, result.optimizedSize),
       });
@@ -101,7 +102,7 @@ export default function Home() {
     document.body.removeChild(a);
 
     trackEvent('image_downloaded', {
-      output_format: formatLabel(squished.options.format || squished.result.format),
+      output_format: formatLabel(squished.result.format),
       count: countBucket(1),
     });
   };
@@ -224,7 +225,11 @@ export default function Home() {
             {showResult && (
               <ResultsDisplay
                 result={squished.result}
-                fix={suggestFix(squished.options, squished.result, dimensions?.width)}
+                fix={suggestFix(
+                  squished.options,
+                  { format: squished.result.format, width: squished.dimensions?.width ?? 0 },
+                  dimensions?.width
+                )}
                 onDownload={handleDownload}
                 onApplyFix={(fix) => squish(image.file, fix.options)}
                 onKeepOriginal={handleReset}
@@ -249,7 +254,7 @@ export default function Home() {
               options={options}
               onChange={setOptions}
               disabled={working}
-              originalFormat={MIME_FORMATS[image.file.type.toLowerCase()]}
+              originalFormat={mimeFormat(image.file.type)}
             />
             {showResult && (
               <button
