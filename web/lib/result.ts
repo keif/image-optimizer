@@ -3,6 +3,15 @@ import type { OptimizationOptions, OptimizationResult } from './types';
 /** API request limit (20 MB), less a little room for the multipart form around the file. */
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024 - 4096;
 
+/** What the image tool takes, in the shape react-dropzone wants. */
+export const IMAGE_TYPES = {
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/png': ['.png'],
+  'image/webp': ['.webp'],
+  'image/gif': ['.gif'],
+  'image/avif': ['.avif'],
+};
+
 const LABELS: Record<string, string> = { jpeg: 'JPEG', jpg: 'JPEG', png: 'PNG', webp: 'WebP', gif: 'GIF', avif: 'AVIF' };
 
 /** "webp" -> "WebP". Unknown formats are upper-cased. */

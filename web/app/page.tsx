@@ -12,6 +12,7 @@ import { AdSlot } from '@/components/AdSlot';
 import { apiClient } from '@/lib/api';
 import { ADSENSE_SLOTS } from '@/lib/adsense';
 import { trackEvent, countBucket, savingsBucket, formatLabel } from '@/lib/analytics';
+import { takeImage } from '@/lib/handoff';
 import {
   describeError,
   describeResult,
@@ -42,6 +43,7 @@ export default function Home() {
   const [squished, setSquished] = useState<Squished | null>(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
+  const [handoffLost, setHandoffLost] = useState(false);
 
   const squish = async (file: File, withOptions: OptimizationOptions) => {
     setOptions(withOptions);
@@ -68,9 +70,21 @@ export default function Home() {
   };
 
   const handleImageSelected = (file: File) => {
+    setHandoffLost(false);
     setImage({ file, url: URL.createObjectURL(file) });
     squish(file, options);
   };
+
+  // Picks up an image chosen beside a guide.
+  useEffect(() => {
+    const handedOver = takeImage();
+    // It has to wait for mount: the server can't know about it, and squishing it is a request.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (handedOver === 'lost') setHandoffLost(true);
+    else if (handedOver) handleImageSelected(handedOver);
+    // Only on arrival, as the image is handed over once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const restoreLastResult = () => {
     if (!squished) return;
@@ -170,7 +184,7 @@ export default function Home() {
               </span>
             </p>
           </div>
-          <ImageUploader onImageSelected={handleImageSelected} />
+          <ImageUploader onImageSelected={handleImageSelected} handoffLost={handoffLost} />
         </div>
       ) : (
         <div className="grid items-start gap-8 desk:grid-cols-[minmax(0,1fr)_360px] desk:gap-10">

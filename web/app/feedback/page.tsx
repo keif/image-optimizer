@@ -1,304 +1,158 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { MessageSquare, Bug, Lightbulb, ExternalLink, ThumbsUp, Calendar } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { formatDate } from '@/lib/articles';
 
 interface GitHubIssue {
   id: number;
   number: number;
   title: string;
-  body: string;
   html_url: string;
-  state: string;
   created_at: string;
-  updated_at: string;
-  labels: Array<{ name: string; color: string }>;
-  reactions: {
-    '+1': number;
-  };
-  user: {
-    login: string;
-    avatar_url: string;
-  };
+  labels: Array<{ name: string }>;
+  reactions?: { '+1': number };
+  pull_request?: unknown;
 }
 
+const REPO_URL = 'https://github.com/keif/image-optimizer';
+const REQUEST_URL = `${REPO_URL}/issues/new?labels=enhancement&template=feature_request.md`;
+const BUG_URL = `${REPO_URL}/issues/new?labels=bug&template=bug_report.md`;
+
+const FILTERS = [
+  { value: 'all', label: 'All', empty: 'Nothing open right now.' },
+  { value: 'enhancement', label: 'Features', empty: 'No open feature requests.' },
+  { value: 'bug', label: 'Bugs', empty: 'No open bugs.' },
+] as const;
+type Filter = (typeof FILTERS)[number]['value'];
+
+const matches = (issue: GitHubIssue, filter: Filter) =>
+  filter === 'all' || issue.labels.some((label) => label.name === filter);
+
 export default function FeedbackPage() {
-  const [issues, setIssues] = useState<GitHubIssue[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'enhancement' | 'bug'>('all');
-
-  const fetchIssues = async () => {
-    try {
-      // Fetch open issues from GitHub API (public, no auth needed)
-      const response = await fetch(
-        'https://api.github.com/repos/keif/image-optimizer/issues?state=open&per_page=50',
-        {
-          headers: {
-            'Accept': 'application/vnd.github.v3+json',
-          },
-        }
-      );
-
-      if (!response.ok) throw new Error('Failed to fetch issues');
-
-      const data = await response.json();
-      // Filter out pull requests (they also show up in issues endpoint)
-      const issuesOnly = data.filter((item: any) => !item.pull_request);
-      setIssues(issuesOnly);
-    } catch (error) {
-      console.error('Error fetching issues:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  /** null while loading */
+  const [issues, setIssues] = useState<GitHubIssue[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
-    // Canonical fetch-on-mount pattern. The newer react-hooks/set-state-in-effect
-    // lint wants a Suspense/`use()` rewrite, which is a separate refactor.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchIssues();
+    const request = new AbortController();
+    // Open issues from GitHub's public API, no sign-in needed.
+    fetch('https://api.github.com/repos/keif/image-optimizer/issues?state=open&per_page=50', {
+      headers: { Accept: 'application/vnd.github.v3+json' },
+      signal: request.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`GitHub issues: HTTP ${response.status}`);
+        return response.json();
+      })
+      // This endpoint returns pull requests too.
+      .then((data: GitHubIssue[]) => setIssues(data.filter((item) => !item.pull_request)))
+      .catch((err) => {
+        if (request.signal.aborted) return;
+        console.error('Could not load feedback:', err);
+        setFailed(true);
+      });
+    return () => request.abort();
   }, []);
 
-  const filteredIssues = issues.filter(issue => {
-    if (filter === 'all') return true;
-    return issue.labels.some(label => label.name === filter);
-  });
-
-  const enhancementCount = issues.filter(issue =>
-    issue.labels.some(label => label.name === 'enhancement')
-  ).length;
-
-  const bugCount = issues.filter(issue =>
-    issue.labels.some(label => label.name === 'bug')
-  ).length;
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 0) return 'today';
-    if (diffDays === 1) return 'yesterday';
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-    return `${Math.floor(diffDays / 30)} months ago`;
-  };
+  const shown = issues?.filter((issue) => matches(issue, filter));
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-purple-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center text-purple-600 dark:text-purple-400 hover:underline mb-4"
-          >
-            ← Back to Home
-          </Link>
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            Community Feedback
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 mb-6">
-            Help shape the future of Image Optimizer. Vote on features, report bugs, and see what's being worked on.
-          </p>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          <a
-            href="https://github.com/keif/image-optimizer/issues/new?labels=enhancement&template=feature_request.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 p-6 bg-white dark:bg-gray-800 rounded-xl border-2 border-purple-200 dark:border-purple-900 hover:border-purple-400 dark:hover:border-purple-600 transition-all group"
-          >
-            <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg group-hover:bg-purple-200 dark:group-hover:bg-purple-800/50 transition-colors">
-              <Lightbulb className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-1">
-                Request a Feature
-              </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Suggest new functionality or improvements
-              </p>
-            </div>
-            <ExternalLink className="w-5 h-5 text-gray-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors" />
+    <div className="wrap py-10 tab:py-14">
+      <div className="mx-auto max-w-[760px]">
+        <h1 className="text-[clamp(2.1rem,4vw,3.1rem)] leading-[1.08] font-extrabold tracking-[-0.03em]">Feedback</h1>
+        <p className="mt-4 text-[19px] text-muted">
+          Something broken, or missing? Tell us on GitHub. You&apos;ll need a GitHub account to post or to vote with a
+          thumbs-up.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href={REQUEST_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ink">
+            Request a feature
           </a>
-
-          <a
-            href="https://github.com/keif/image-optimizer/issues/new?labels=bug&template=bug_report.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 p-6 bg-white dark:bg-gray-800 rounded-xl border-2 border-red-200 dark:border-red-900 hover:border-red-400 dark:hover:border-red-600 transition-all group"
-          >
-            <div className="p-3 bg-red-100 dark:bg-red-900/30 rounded-lg group-hover:bg-red-200 dark:group-hover:bg-red-800/50 transition-colors">
-              <Bug className="w-6 h-6 text-red-600 dark:text-red-400" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-1">
-                Report a Bug
-              </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Let us know what's broken or not working
-              </p>
-            </div>
-            <ExternalLink className="w-5 h-5 text-gray-400 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors" />
+          <a href={BUG_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+            Report a bug
           </a>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="flex items-center gap-2 mb-6 overflow-x-auto">
-          <button
-            onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-              filter === 'all'
-                ? 'bg-purple-600 text-white'
-                : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
-            }`}
-          >
-            All ({issues.length})
-          </button>
-          <button
-            onClick={() => setFilter('enhancement')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-              filter === 'enhancement'
-                ? 'bg-purple-600 text-white'
-                : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
-            }`}
-          >
-            Features ({enhancementCount})
-          </button>
-          <button
-            onClick={() => setFilter('bug')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors whitespace-nowrap ${
-              filter === 'bug'
-                ? 'bg-purple-600 text-white'
-                : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
-            }`}
-          >
-            Bugs ({bugCount})
-          </button>
-        </div>
+        <h2 className="mt-14 text-3xl font-extrabold tracking-[-0.02em]">What&apos;s open</h2>
 
-        {/* Issues List */}
-        {loading ? (
-          <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
-          </div>
-        ) : filteredIssues.length === 0 ? (
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-12 text-center">
-            <MessageSquare className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-              No {filter !== 'all' ? filter + 's' : 'issues'} yet
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Be the first to contribute feedback!
-            </p>
-            <a
-              href={`https://github.com/keif/image-optimizer/issues/new?labels=${filter === 'bug' ? 'bug' : 'enhancement'}&template=${filter === 'bug' ? 'bug_report' : 'feature_request'}.md`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-            >
-              {filter === 'bug' ? 'Report Bug' : 'Request Feature'}
-              <ExternalLink className="w-4 h-4" />
+        {failed ? (
+          <div role="alert" className="note mt-5 bg-bad-bg">
+            <strong className="block">We couldn&apos;t load the list from GitHub.</strong>
+            Reload the page to try again, or{' '}
+            <a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className="text-link">
+              see it on GitHub
             </a>
+            .
           </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredIssues.map((issue) => {
-              const isEnhancement = issue.labels.some(label => label.name === 'enhancement');
-              const isBug = issue.labels.some(label => label.name === 'bug');
-
-              return (
-                <a
-                  key={issue.id}
-                  href={issue.html_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-700 hover:border-purple-400 dark:hover:border-purple-600 transition-all group"
-                >
-                  <div className="flex items-start gap-4">
-                    {/* Icon */}
-                    <div className={`p-2 rounded-lg shrink-0 ${
-                      isBug
-                        ? 'bg-red-100 dark:bg-red-900/30'
-                        : 'bg-purple-100 dark:bg-purple-900/30'
-                    }`}>
-                      {isBug ? (
-                        <Bug className="w-5 h-5 text-red-600 dark:text-red-400" />
-                      ) : (
-                        <Lightbulb className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                      )}
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-4 mb-2">
-                        <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                          {issue.title}
-                        </h3>
-                        <ExternalLink className="w-4 h-4 text-gray-400 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </div>
-
-                      {/* Meta Info */}
-                      <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mb-3">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          {formatDate(issue.created_at)}
-                        </span>
-                        {issue.reactions['+1'] > 0 && (
-                          <span className="flex items-center gap-1">
-                            <ThumbsUp className="w-4 h-4" />
-                            {issue.reactions['+1']}
-                          </span>
-                        )}
-                        <span className="text-gray-500 dark:text-gray-500">
-                          #{issue.number}
-                        </span>
-                      </div>
-
-                      {/* Labels */}
-                      <div className="flex flex-wrap gap-2">
-                        {issue.labels.map((label) => (
-                          <span
-                            key={label.name}
-                            className="px-2 py-1 text-xs font-medium rounded-full"
-                            style={{
-                              backgroundColor: `#${label.color}20`,
-                              color: `#${label.color}`,
-                            }}
-                          >
-                            {label.name}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Footer CTA */}
-        <div className="mt-12 bg-linear-to-r from-purple-600 to-pink-600 rounded-xl p-8 text-center text-white">
-          <h2 className="text-2xl font-bold mb-2">Want to contribute?</h2>
-          <p className="text-purple-100 mb-6">
-            Check out open issues on GitHub and join the discussion
+        ) : !issues || !shown ? (
+          <p role="status" className="mt-5 text-muted">
+            Loading the list from GitHub…
           </p>
-          <a
-            href="https://github.com/keif/image-optimizer/issues"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-colors font-medium"
-          >
-            View all issues on GitHub
-            <ExternalLink className="w-4 h-4" />
-          </a>
-        </div>
+        ) : (
+          <>
+            <div role="group" aria-label="Show" className="mt-5 flex flex-wrap gap-2">
+              {FILTERS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="toggle tabular-nums"
+                  aria-pressed={filter === value}
+                  onClick={() => setFilter(value)}
+                >
+                  {label} ({issues.filter((issue) => matches(issue, value)).length})
+                </button>
+              ))}
+            </div>
+
+            {shown.length === 0 ? (
+              <p className="note mt-5">{FILTERS.find(({ value }) => value === filter)?.empty}</p>
+            ) : (
+              <ul className="mt-5 space-y-3">
+                {shown.map((issue) => {
+                  const votes = issue.reactions?.['+1'] ?? 0;
+                  return (
+                    <li
+                      key={issue.id}
+                      className="relative rounded-panel border bg-raised p-5 has-[a:hover]:border-line-strong"
+                    >
+                      <h3 className="font-bold break-words">
+                        {/* The link covers the whole card. */}
+                        <a
+                          href={issue.html_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="after:absolute after:inset-0 after:rounded-panel hover:underline"
+                        >
+                          {issue.title}
+                        </a>
+                      </h3>
+                      <p className="mt-1 text-sm text-muted tabular-nums">
+                        #{issue.number} · opened {formatDate(issue.created_at)}
+                        {votes > 0 && ` · ${votes} ${votes === 1 ? 'vote' : 'votes'}`}
+                      </p>
+                      {issue.labels.length > 0 && (
+                        <ul aria-label="Labels" className="mt-3 flex flex-wrap gap-1.5">
+                          {issue.labels.map(({ name }) => (
+                            <li key={name} className="rounded-full bg-panel px-[11px] py-[5px] text-xs font-bold">
+                              {name}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            <p className="mt-6">
+              <a href={`${REPO_URL}/issues`} target="_blank" rel="noopener noreferrer" className="text-link">
+                See everything on GitHub
+              </a>
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
