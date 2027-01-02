@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - The "Compression effort" and "Encoding method" sliders for WebP in the web app. Neither changed the file. The API still accepts `effort` and `webpMethod`.
+- The "Compression level" and "OxiPNG level" sliders for PNG in the web app. Neither changed the file. The API still accepts `compression` and `oxipngLevel`.
+
+### Fixed
+
+- Lossless mode no longer runs OxiPNG at its highest level, which timed out on large sprite sheets and gave back a much bigger file. A PNG now gets the same OxiPNG level with lossless mode on or off, and `oxipngLevel` is no longer ignored in lossless mode.
 
 ## [0.2.4] - 2026-12-31
 

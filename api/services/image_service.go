@@ -109,7 +109,8 @@ func OptimizeImage(buffer []byte, options OptimizeOptions) (*OptimizeResult, err
 		if options.Format == bimg.PNG || (options.Format == 0 && originalMetadata.Type == "png") {
 			options.Compression = 9
 			options.Palette = false
-			options.OxipngLevel = 6 // Maximum OxiPNG compression for lossless
+			// Leave OxipngLevel alone. Every level is lossless, and 4 and up hit the timeout on large
+			// sprite sheets, which gives back a much bigger file.
 		}
 
 		// For WebP: enable lossless encoding

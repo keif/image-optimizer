@@ -25,15 +25,11 @@ export interface OptimizationOptions {
   smooth?: number;
 
   // Advanced PNG options
-  compression?: number;
   interlace?: boolean;
   palette?: boolean;
 
   // Advanced WebP options
   lossless?: boolean;
-
-  // Advanced PNG optimization with OxiPNG
-  oxipngLevel?: number;
 }
 
 export interface APIKey {
